@@ -133,6 +133,27 @@ function wp_listings_sanitize_coordinate( $value ) {
 	return is_numeric( $value ) ? $value : '';
 }
 /**
+ * Returns a rich-text listing field that is safe to print.
+ *
+ * Rich-text fields (gallery, video, map, contact form, room summaries) are
+ * printed as HTML. Content written by an author who may not post unfiltered
+ * HTML is run through wp_kses_post() on output, so values stored before they
+ * were sanitized on save, or written through another path, cannot run script.
+ *
+ * @param WP_Post $post     Listing post.
+ * @param string  $meta_key Rich-text meta key, e.g. '_listing_gallery'.
+ * @return string Meta value, filtered when the author lacks unfiltered_html.
+ */
+function wp_listings_get_rich_meta( $post, $meta_key ) {
+	$value = (string) get_post_meta( $post->ID, $meta_key, true );
+
+	if ( '' === $value || user_can( (int) $post->post_author, 'unfiltered_html' ) ) {
+		return $value;
+	}
+
+	return wp_kses_post( $value );
+}
+/**
  * Controls output of address
  */
 function wp_listings_get_address($post_id = null) {

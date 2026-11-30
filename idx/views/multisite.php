@@ -18,7 +18,7 @@ class Multisite {
 	 */
 	function admin_menu() {
 		// Register settings to store options
-		register_setting( 'impress_multisite_options', 'impress_multisite_settings' );
+		register_setting( 'impress_multisite_options', 'impress_multisite_settings', array( 'sanitize_callback' => array( $this, 'sanitize_settings' ) ) );
 
 		// Only display if not main site.
 		if ( is_main_site() ) {
@@ -82,7 +82,7 @@ class Multisite {
 
 		$agents_list = '<option value="0">None - Use Default Contact Routing</option>';
 		foreach ( $agents_array['agent'] as $agent ) {
-			$agents_list .= '<option value="' . $agent['agentID'] . '" ' . selected( $agent['agentID'], $agent_id ) . '>' . $agent['agentDisplayName'] . '</option>';
+			$agents_list .= '<option value="' . esc_attr( $agent['agentID'] ) . '" ' . selected( $agent['agentID'], $agent_id, false ) . '>' . esc_html( $agent['agentDisplayName'] ) . '</option>';
 		}
 
 		return $agents_list;
@@ -133,7 +133,7 @@ class Multisite {
 	 */
 	public function multisite_lead_signup_agent_id_field( $field ) {
 		$options = get_blog_option( get_current_blog_id(), 'impress_multisite_settings' );
-		return '<input type="hidden" name="agentOwner" value="' . $options['agent_id'] . '">';
+		return '<input type="hidden" name="agentOwner" value="' . esc_attr( $options['agent_id'] ) . '">';
 	}
 
 	/**
@@ -145,7 +145,26 @@ class Multisite {
 	 */
 	public function multisite_url_with_agent_header_id( $url, $link ) {
 		$options = get_blog_option( get_current_blog_id(), 'impress_multisite_settings' );
-		return $url . '?agentHeaderID=' . $options['agent_id'];
+		return $url . '?agentHeaderID=' . rawurlencode( $options['agent_id'] );
+	}
+
+	/**
+	 * Sanitizes the multisite settings before they are saved.
+	 *
+	 * Sub-site administrators cannot post unfiltered HTML, and the agent ID is
+	 * printed into the public lead signup form, so it is stored as plain text.
+	 *
+	 * @param  mixed $settings Submitted settings.
+	 * @return array Sanitized settings.
+	 */
+	public function sanitize_settings( $settings ) {
+		$settings = is_array( $settings ) ? $settings : array();
+
+		if ( isset( $settings['agent_id'] ) ) {
+			$settings['agent_id'] = sanitize_text_field( $settings['agent_id'] );
+		}
+
+		return $settings;
 	}
 
 }

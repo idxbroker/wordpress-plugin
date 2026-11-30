@@ -132,7 +132,7 @@ class Idx_Middleware_Widget extends \WP_Widget {
 		}
 
 		foreach ( $widgets as $widget ) {
-			echo '<option ', selected( $instance['widget'], $widget->url, 0 ), ' value="', $widget->url, '">', $widget->name, '</option>';
+			echo '<option ', selected( $instance['widget'], $widget->url, 0 ), ' value="', esc_attr( $widget->url ), '">', esc_html( $widget->name ), '</option>';
 		}
 	}
 

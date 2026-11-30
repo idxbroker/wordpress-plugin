@@ -170,10 +170,17 @@ class IMPress_Agents {
 	    /** Meta keys that hold a URL and must not accept a javascript: scheme */
 	    $url_fields = array_merge( array( '_employee_website' ), array_values( (array) $this->employee_social ) );
 
+	    /** Only the fields the employee edit screen provides may be saved */
+	    $allowed_keys = $this->get_metabox_meta_keys();
+
 	    /** Store the employee details custom fields */
 	    foreach ( (array) $employee_details as $key => $value ) {
 
 	    	$key = sanitize_key($key);
+
+	    	if ( ! in_array( $key, $allowed_keys, true ) ) {
+	    		continue;
+	    	}
 
 	    	if($key == '_employee_email') {
 	    		$value = sanitize_email($value);
@@ -192,6 +199,32 @@ class IMPress_Agents {
 
 	    }
 
+	}
+
+	/**
+	 * Meta keys the employee edit screen is allowed to save.
+	 *
+	 * Keys added through the `impress_agents_employee_details` and
+	 * `impress_agents_employee_social` filters are included automatically.
+	 * Anything else submitted under `impress_agents[...]` is ignored.
+	 *
+	 * @return array Sanitized meta keys.
+	 */
+	public function get_metabox_meta_keys() {
+
+		$keys = array();
+
+		foreach ( array( 'col1', 'col2' ) as $column ) {
+			if ( ! empty( $this->employee_details[ $column ] ) ) {
+				$keys = array_merge( $keys, array_values( (array) $this->employee_details[ $column ] ) );
+			}
+		}
+
+		$keys = array_merge( $keys, array_values( (array) $this->employee_social ) );
+
+		$keys = (array) apply_filters( 'impress_agents_metabox_meta_keys', $keys );
+
+		return array_unique( array_map( 'sanitize_key', $keys ) );
 	}
 
 	/**

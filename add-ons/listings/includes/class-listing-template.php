@@ -211,8 +211,14 @@ class Single_Listing_Template {
 
 		/** OK, we're authenticated: we need to find and save the data */
 
+		/** Only accept "Default" (empty) or a template from the list the dropdown offers */
+		$template = isset( $_POST['_wp_post_template'] ) ? wp_unslash( $_POST['_wp_post_template'] ) : '';
+		if ( ! is_string( $template ) || ( '' !== $template && ! array_key_exists( $template, $this->get_listing_templates() ) ) ) {
+			return $post->ID;
+		}
+
 		/** Put the data into an array to make it easier to loop though and save */
-		$mydata['_wp_post_template'] = $_POST['_wp_post_template'];
+		$mydata['_wp_post_template'] = $template;
 
 		/** Add values of $mydata as custom fields */
 		foreach ( $mydata as $key => $value ) {

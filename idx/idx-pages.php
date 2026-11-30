@@ -783,8 +783,13 @@ class Idx_Pages {
 			return $post_id;
 		}
 
+		// Only the IDX page editor shows this meta box, and the user must be able to edit this post.
+		if ( 'idx_page' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return $post_id;
+		}
+
 		// Validate and process request.
-		if ( isset( $_POST['idx-wrapper-page-nonce'], $_POST['idx-wrapper-page'] ) || wp_verify_nonce( sanitize_key( $_POST['idx-wrapper-page-nonce'] ), 'idx-wrapper-page' ) ) {
+		if ( isset( $_POST['idx-wrapper-page-nonce'], $_POST['idx-wrapper-page'] ) && wp_verify_nonce( sanitize_key( $_POST['idx-wrapper-page-nonce'] ), 'idx-wrapper-page' ) ) {
 			$meta_value = sanitize_text_field( wp_unslash( $_POST['idx-wrapper-page'] ) );
 			// Find the IDX Page ID by matching URLs.
 			$idx_page_id = $this->find_idx_url( $post_id );

@@ -138,6 +138,13 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Fix: The "View full listing details" link in the Classical, Elegant, Luxurious, Solid, and Spacious listing templates now rejects unsafe URLs such as javascript: (CVE-2026-54869).
 * Fix: Listing edits now save only known listing fields.
 * Fix: Escape agent names and links on the agent archive, the listing taxonomy archive title, and listing term lists.
+* Fix: Escape rich-text listing fields (gallery, video, map, contact form, and room summaries) when displayed, so content saved by Contributor-level users before 3.3.2 cannot run scripts (CVE-2026-54869).
+* Fix: Escape lead email addresses in the Leads table.
+* Fix: Escape IDX Broker data in imported listing galleries, the dashboard Popular Listings panel, omnibar search suggestions, the multisite agent list, and the middleware widget settings, and only redirect to http(s) lead login URLs.
+* Fix: Sanitize the multisite agent ID, the omnibar widget title, and omnibar custom field settings.
+* Fix: Verify the security nonce and permissions when applying an IDX page wrapper from the editor.
+* Fix: Agent edits now save only known agent fields, and listings only accept available listing templates.
+* Breaking change: Omnibar search suggestions are now always displayed as plain text. Custom fields added to the omnibar by hand that contain HTML markup will show the markup as text instead of rendering it. Remove any HTML from custom omnibar fields after updating.
 
 = 3.3.2 =
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).
@@ -616,6 +623,9 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Cleaned up various CSS issues and removed excess button options from spec.
 
 == Upgrade Notice ==
+
+= 3.3.3 =
+3.3.3 is a security release. Omnibar search suggestions are now always displayed as plain text, so custom omnibar fields that were added by hand with HTML markup will show that markup as text. Remove any HTML from custom omnibar fields after updating.
 
 = 1.3.0 =
 Version 1.2.2 and higher drop support for PHP 5.2 as it is deprecated and no longer receives security updates. Before updating, please contact your host to upgrade to the latest stable version of PHP (we recommend a minimum of 5.5 for security reasons): http://php.net/supported-versions.php

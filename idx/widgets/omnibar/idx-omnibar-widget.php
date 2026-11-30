@@ -88,7 +88,7 @@ class IDX_Omnibar_Widget extends \WP_Widget {
 		// Merge defaults and new_instance to avoid any missing index warnings when used with the legacy block widget.
 		$new_instance                        = array_merge( $this->defaults, $new_instance );
 		$instance                            = $old_instance;
-		$instance['title']                   = $new_instance['title'];
+		$instance['title']                   = sanitize_text_field( $new_instance['title'] );
 		$instance['styles']                  = (int) $new_instance['styles'];
 		$instance['extra']                   = (int) $new_instance['extra'];
 		$instance['min_price']               = (int) $new_instance['min_price'];
@@ -122,7 +122,7 @@ class IDX_Omnibar_Widget extends \WP_Widget {
 		$title = empty( $instance['title'] ) ? '' : apply_filters( 'widget_title', $instance['title'] );
 
 		if ( ! empty( $title ) ) {
-			echo $before_title . $title . $after_title;
+			echo $before_title . esc_html( $title ) . $after_title;
 		}
 
 		$plugin_dir = plugins_url();

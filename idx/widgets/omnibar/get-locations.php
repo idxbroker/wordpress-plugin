@@ -118,13 +118,14 @@ class Get_Locations {
 			$idxID   = $field['idxID'];
 			$name    = $field['value'];
 			$mlsPtID = $field['mlsPtID'];
-			$prefix  = ', {"' . $name . '" : ';
+			// The field name is a JSON key in the generated locationlist.js file, so encode it rather than concatenating it.
+			$prefix = ', {' . wp_json_encode( (string) $name ) . ' : ';
 			if ( $first_run_for_idxID ) {
-				$prefix = '{"' . $name . '" : ';
+				$prefix = '{' . wp_json_encode( (string) $name ) . ' : ';
 			}
 			if ( $idxIDMatch === $idxID ) {
 				$first_run_for_idxID = false;
-				$field_values        = json_encode( $this->idx_api->idx_api( "searchfieldvalues/$idxID?mlsPtID=$mlsPtID&name=$name", $this->idx_api->idx_api_get_apiversion(), 'mls', array(), 86400 ) );
+				$field_values        = json_encode( $this->idx_api->idx_api( 'searchfieldvalues/' . rawurlencode( $idxID ) . '?mlsPtID=' . rawurlencode( $mlsPtID ) . '&name=' . rawurlencode( $name ), $this->idx_api->idx_api_get_apiversion(), 'mls', array(), 86400 ) );
 				$output             .= "$prefix $field_values }";
 			}
 		}
@@ -141,7 +142,7 @@ class Get_Locations {
 		$output = '';
 		foreach ( $idxIDs as $idxID ) {
 			$fields_in_idxID = $this->fields_in_idxID( $idxID, $fields );
-			$output         .= ", {\"$idxID\" : [ $fields_in_idxID ]}";
+			$output         .= ', {' . wp_json_encode( (string) $idxID ) . " : [ $fields_in_idxID ]}";
 		}
 		return $output;
 	}
