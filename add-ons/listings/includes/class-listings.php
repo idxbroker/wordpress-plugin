@@ -321,11 +321,22 @@ class WP_Listings {
 	public function sanitize_property_details( $property_details ) {
 
 		$allow_unfiltered = current_user_can( 'unfiltered_html' );
+		$allowed_keys     = $this->get_metabox_meta_keys();
 		$sanitized        = array();
 
 		foreach ( (array) wp_unslash( $property_details ) as $key => $value ) {
 
 			$key = sanitize_key( $key );
+
+			/** Only store fields the listing edit screen actually provides */
+			if ( ! in_array( $key, $allowed_keys, true ) ) {
+				continue;
+			}
+
+			if ( '_listing_latitude' === $key || '_listing_longitude' === $key ) {
+				$sanitized[ $key ] = wp_listings_sanitize_coordinate( $value );
+				continue;
+			}
 
 			if ( '_advanced_fields' === $key ) {
 				$advanced_fields = array();
@@ -345,6 +356,45 @@ class WP_Listings {
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * Meta keys the listing edit screen is allowed to save.
+	 *
+	 * Keys added through the `wp_listings_property_details` and
+	 * `wp_listings_extended_property_details` filters are included automatically.
+	 * Anything else submitted under `wp_listings[...]` is ignored.
+	 *
+	 * @return array Sanitized meta keys.
+	 */
+	public function get_metabox_meta_keys() {
+
+		$keys = $this->rich_text_details;
+
+		foreach ( array( $this->property_details, $this->extended_property_details ) as $details ) {
+			foreach ( array( 'col1', 'col2' ) as $column ) {
+				if ( ! empty( $details[ $column ] ) ) {
+					$keys = array_merge( $keys, array_values( (array) $details[ $column ] ) );
+				}
+			}
+		}
+
+		$keys = array_merge(
+			$keys,
+			array(
+				'_listing_hide_price',
+				'_listing_price_alt',
+				'_listing_text',
+				'_listing_automap',
+				'_listing_latitude',
+				'_listing_longitude',
+				'_advanced_fields',
+			)
+		);
+
+		$keys = (array) apply_filters( 'wp_listings_metabox_meta_keys', $keys );
+
+		return array_unique( array_map( 'sanitize_key', $keys ) );
 	}
 
 	/**

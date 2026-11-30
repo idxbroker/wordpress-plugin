@@ -15,12 +15,12 @@ function wp_listings_list_terms($taxonomy) {
 	if ($count > 0) {
 	    foreach ($terms as $term) {
 	        $i++;
-	    	$term_list .= '<li><a href="' . site_url($taxonomy . '/' . $term->slug) . '" title="' . sprintf(__('View all post filed under %s', 'gbd'), $term->name) . '">' . $term->name . ' (' . $term->count . ')</a></li>';
+	    	$term_list .= '<li><a href="' . esc_url( site_url( $taxonomy . '/' . $term->slug ) ) . '" title="' . esc_attr( sprintf( __( 'View all post filed under %s', 'gbd' ), $term->name ) ) . '">' . esc_html( $term->name ) . ' (' . absint( $term->count ) . ')</a></li>';
 	    }
-		echo '<div class="' . $taxonomy . ' term-list-container">';
-		echo '<h3 class="taxonomy-name">' . $the_tax_object->label . '</h3>';
+		echo '<div class="' . esc_attr( $taxonomy ) . ' term-list-container">';
+		echo '<h3 class="taxonomy-name">' . esc_html( $the_tax_object->label ) . '</h3>';
 		echo "<ul class=\"term-list\">{$term_list}</ul>";
-		echo '</div> <!-- .' . $taxonomy . ' .term-list-container -->';
+		echo '</div> <!-- .' . esc_html( $taxonomy ) . ' .term-list-container -->';
 	}
 }
 

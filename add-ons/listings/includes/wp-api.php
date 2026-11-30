@@ -85,6 +85,9 @@ function wp_listings_update_listing_meta( $value, $object, $listing_meta_key ) {
 	if ( ! $value || ! is_string( $value ) ) {
 		return;
 	}
+	if ( '_listing_latitude' === $listing_meta_key || '_listing_longitude' === $listing_meta_key ) {
+		return update_post_meta( $object->ID, $listing_meta_key, wp_listings_sanitize_coordinate( $value ) );
+	}
 	$value = sanitize_text_field( $value );
 	return update_post_meta( $object->ID, $listing_meta_key, wp_strip_all_tags( $value ) );
 

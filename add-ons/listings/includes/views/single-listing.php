@@ -269,7 +269,7 @@ function single_listing_post_content() {
 			echo '<div id="listing-map"><h3>Location Map</h3>';
 			echo do_shortcode( get_post_meta( $post->ID, '_listing_map', true ) );
 			echo '</div><!-- .listing-map -->';
-		} elseif ( ! empty( $options['wp_listings_gmaps_api_key'] ) && get_post_meta( $post->ID, '_listing_latitude', true ) && get_post_meta( $post->ID, '_listing_longitude', true ) && get_post_meta( $post->ID, '_listing_automap', true ) === 'y' ) {
+		} elseif ( ! empty( $options['wp_listings_gmaps_api_key'] ) && null !== wp_listings_get_coordinate( $post->ID, '_listing_latitude' ) && null !== wp_listings_get_coordinate( $post->ID, '_listing_longitude' ) && get_post_meta( $post->ID, '_listing_automap', true ) === 'y' ) {
 
 			$map_info_content = sprintf( '<p style="font-size: 14px; margin-bottom: 0;">%s<br />%s %s, %s</p>', esc_html( get_post_meta( $post->ID, '_listing_address', true ) ), esc_html( get_post_meta( $post->ID, '_listing_city', true ) ), esc_html( get_post_meta( $post->ID, '_listing_state', true ) ), esc_html( get_post_meta( $post->ID, '_listing_zip', true ) ) );
 
@@ -279,7 +279,7 @@ function single_listing_post_content() {
 			<script>
 				function initialize() {
 					var mapCanvas = document.getElementById(\'map-canvas\');
-					var myLatLng = new google.maps.LatLng(' . esc_js( get_post_meta( $post->ID, '_listing_latitude', true ) ) . ', ' . esc_js( get_post_meta( $post->ID, '_listing_longitude', true ) ) . ')
+					var myLatLng = new google.maps.LatLng(' . wp_json_encode( wp_listings_get_coordinate( $post->ID, '_listing_latitude' ) ) . ', ' . wp_json_encode( wp_listings_get_coordinate( $post->ID, '_listing_longitude' ) ) . ')
 					var mapOptions = {
 						center: myLatLng,
 						zoom: 14,

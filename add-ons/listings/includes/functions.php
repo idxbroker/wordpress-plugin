@@ -107,6 +107,32 @@ function wp_listings_get_city($post_id = null) {
 	return $city;
 }
 /**
+ * Returns a listing map coordinate as a float.
+ *
+ * Coordinates are printed into inline JavaScript, so anything that is not a
+ * plain number is rejected rather than escaped.
+ *
+ * @param int    $post_id  Listing post ID.
+ * @param string $meta_key Either '_listing_latitude' or '_listing_longitude'.
+ * @return float|null The coordinate, or null when it is missing or not numeric.
+ */
+function wp_listings_get_coordinate( $post_id, $meta_key ) {
+	$value = trim( (string) get_post_meta( $post_id, $meta_key, true ) );
+
+	return is_numeric( $value ) ? (float) $value : null;
+}
+/**
+ * Sanitizes a submitted map coordinate before it is stored.
+ *
+ * @param mixed $value Submitted latitude or longitude.
+ * @return string The trimmed value when numeric, otherwise an empty string.
+ */
+function wp_listings_sanitize_coordinate( $value ) {
+	$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+
+	return is_numeric( $value ) ? $value : '';
+}
+/**
  * Controls output of address
  */
 function wp_listings_get_address($post_id = null) {

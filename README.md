@@ -5,7 +5,7 @@ Author URL: https://idxbroker.com
 **Tags:** IDX, MLS, multiple listing service, impress, idx impress, impress for idx broker, IDX plugin, idx broker, idxbroker, idx broker platinum, idx wordpress, idx wordpress plugin, integrated idx, real estate, real estate wordpress, RETS, wordpress idx, wordpress mls, WordPress Plugin, platinum, realtor, idx broker lite, idx lite, idxbroker lite, crm
 **Requires at least:** 5.3
 **Tested up to:** 7.1.3.
-**Stable tag:** 3.3.2
+**Stable tag:** 3.3.3
 **Minimum PHP:** 7.1.8
 **License:** GPLv2 or later
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
@@ -111,6 +111,12 @@ This plugin requires PHP 7.0 or higher. For security reasons, we recommend updat
 For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or IMPress Agents already installed, the plugins will continue to work as-is. However, if the user selects ‘Enable Listings’ or ‘Enable Agents’ in the new IMPress for IDX dashboard, the legacy IMPress Listings/Agents will be deactivated and the new consolidated version of the plugin will be used. Any existing data for Listings/Agents will be unaffected.
 
 ## Changelog ##
+
+### 3.3.3 ###
+* Fix: Validate listing map latitude and longitude as numbers and output them safely, preventing stored XSS by Contributor-level users (CVE-2026-54869).
+* Fix: The "View full listing details" link in the Classical, Elegant, Luxurious, Solid, and Spacious listing templates now rejects unsafe URLs such as javascript: (CVE-2026-54869).
+* Fix: Listing edits now save only known listing fields.
+* Fix: Escape agent names and links on the agent archive, the listing taxonomy archive title, and listing term lists.
 
 ### 3.3.2 ###
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).
