@@ -159,7 +159,7 @@ class Impress_Showcase_Widget extends \WP_Widget {
 						if ( array_key_exists( 'coListingAgentID', $prop ) ) {
 							// Check if $agent_data is already set, if not grab a new copy to get MLS-provided agent ID.
 							if ( empty( $agent_data ) ) {
-								$agent_data = $this->idx_api->idx_api( 'agents?filterField=agentID&filterValue=' . $instance['agentID'], IDX_API_DEFAULT_VERSION, 'clients', [], 7200, 'GET', true );
+								$agent_data = $this->idx_api->idx_api( 'agents?filterField=agentID&filterValue=' . rawurlencode( $instance['agentID'] ), IDX_API_DEFAULT_VERSION, 'clients', [], 7200, 'GET', true );
 							}
 							// Check the listing's coListingAgentID against the agent's raw MLS-provided ID, continues if no match.
 							if ( empty( $agent_data['agent'][0]['listingAgentID'] ) || $agent_data['agent'][0]['listingAgentID'] !== $prop['coListingAgentID'] ) {

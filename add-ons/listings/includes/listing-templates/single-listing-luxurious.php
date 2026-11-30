@@ -51,7 +51,6 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_style( 'impb-luxurious-template', IMPRESS_IDX_URL . 'assets/css/listing-templates/single-listing-luxurious.min.css', [], '1.0' );
 	// Template Scripts.
 	wp_enqueue_script( 'fitvids' );
-	wp_enqueue_script( 'jquery-validate' );
 	wp_enqueue_script( 'wp-listings-single' );
 	// Dequeue any known themes that conflict with single page listing layout.
 	wp_dequeue_style( 'twenty-twenty-one-style' );

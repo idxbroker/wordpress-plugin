@@ -113,7 +113,7 @@ if (function_exists( 'equity' )) {
 
 get_header();
 if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_start_wrapper']) {
-	echo $options['impress_agents_start_wrapper'];
+	echo wp_kses_post( $options['impress_agents_start_wrapper'] );
 } else {
 	echo '<div id="primary" class="content-area container inner">
 		<div id="content" class="site-content" role="main">';
@@ -152,7 +152,7 @@ if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_start
 	endif;
 
 	if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_end_wrapper']) {
-		echo $options['impress_agents_end_wrapper'];
+		echo wp_kses_post( $options['impress_agents_end_wrapper'] );
 	} else {
 		echo '</div><!-- #content -->
 		</div><!-- #primary -->';

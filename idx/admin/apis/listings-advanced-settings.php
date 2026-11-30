@@ -125,7 +125,7 @@ class Listings_Advanced_Settings extends \IDX\Admin\Rest_Controller {
 		}
 
 		if ( isset( $payload['formShortcode'] ) ) {
-			$settings['wp_listings_default_form'] = $payload['formShortcode'];
+			$settings['wp_listings_default_form'] = current_user_can( 'unfiltered_html' ) ? $payload['formShortcode'] : wp_kses_post( $payload['formShortcode'] );
 		}
 
 		if ( isset( $payload['googleMapsAPIKey'] ) ) {

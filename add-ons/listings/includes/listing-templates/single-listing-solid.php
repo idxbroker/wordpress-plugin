@@ -50,7 +50,6 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_style( 'wplistings-google-fonts' );
 	wp_enqueue_style( 'impb-solid-template', IMPRESS_IDX_URL . 'assets/css/listing-templates/single-listing-solid.min.css', [], '1.0' );
 	// Template Scripts.
-	wp_enqueue_script( 'jquery-validate' );
 	wp_enqueue_script( 'fitvids' );
 	wp_enqueue_script( 'smoothscroll' );
 	wp_enqueue_script( 'bootstrap' );

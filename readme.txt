@@ -145,6 +145,12 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Fix: Verify the security nonce and permissions when applying an IDX page wrapper from the editor.
 * Fix: Agent edits now save only known agent fields, and listings only accept available listing templates.
 * Breaking change: Omnibar search suggestions are now always displayed as plain text. Custom fields added to the omnibar by hand that contain HTML markup will show the markup as text instead of rendering it. Remove any HTML from custom omnibar fields after updating.
+* Fix: Listing page tabs no longer load content from URLs, preventing script injection through listing content (CVE-2026-54869).
+* Fix: Ignore smooth-scroll options embedded in links on the Classical, Solid, and Spacious listing templates.
+* Fix: Escape lead note and saved property text when it is redisplayed after editing in the Leads screen.
+* Fix: Filter the agent archive wrapper and default listing contact form settings for users who cannot post unfiltered HTML, and only accept IDX Broker widget URLs in the IDX Widget.
+* Fix: Verify a security nonce when reordering listing taxonomies, and validate the property type, saved link, city list, and agent IDs sent to the IDX Broker API.
+* Update: Listing pages no longer load jQuery Validation, which no plugin template used. Custom theme templates that relied on it for an #inquiry-form will no longer get client-side validation from the plugin.
 
 = 3.3.2 =
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).

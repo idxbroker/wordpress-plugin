@@ -18,7 +18,6 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_style( 'wp-listings-single' );
 	wp_enqueue_style( 'font-awesome-5.8.2' );
 	// Template Scripts.
-	wp_enqueue_script( 'jquery-validate' );
 	wp_enqueue_script( 'fitvids' );
 	wp_enqueue_script( 'wp-listings-single' );
 	wp_enqueue_script( 'impb-default-template-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-default.min.js', [], '1.0', false );

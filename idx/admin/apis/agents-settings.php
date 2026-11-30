@@ -115,11 +115,11 @@ class Agents_Settings extends \IDX\Admin\Rest_Controller {
 		}
 
 		if ( isset( $payload['wrapperStart'] ) ) {
-			$settings['impress_agents_start_wrapper'] = $payload['wrapperStart'];
+			$settings['impress_agents_start_wrapper'] = current_user_can( 'unfiltered_html' ) ? $payload['wrapperStart'] : wp_kses_post( $payload['wrapperStart'] );
 		}
 
 		if ( isset( $payload['wrapperEnd'] ) ) {
-			$settings['impress_agents_end_wrapper'] = $payload['wrapperEnd'];
+			$settings['impress_agents_end_wrapper'] = current_user_can( 'unfiltered_html' ) ? $payload['wrapperEnd'] : wp_kses_post( $payload['wrapperEnd'] );
 		}
 
 		update_option( 'plugin_impress_agents_settings', $settings );

@@ -1114,7 +1114,7 @@ class Idx_Api {
 	 */
 	public function saved_link_properties( $saved_link_id ) {
 
-		$saved_link_properties = $this->idx_api( 'savedlinks/' . $saved_link_id . '/results?disclaimers=true', IDX_API_DEFAULT_VERSION, 'clients', array(), 7200, 'GET', true );
+		$saved_link_properties = $this->idx_api( 'savedlinks/' . rawurlencode( $saved_link_id ) . '/results?disclaimers=true', IDX_API_DEFAULT_VERSION, 'clients', array(), 7200, 'GET', true );
 
 		return $saved_link_properties;
 	}
@@ -1158,6 +1158,11 @@ class Idx_Api {
 
 		if ( 'supplementalall' === $type ) {
 			return $this->get_client_supplementals( '' );
+		}
+
+		// The type becomes part of the API path, so only allow the endpoints the plugin uses.
+		if ( ! in_array( $type, array( 'featured', 'soldpending', 'offmarket' ), true ) ) {
+			return [];
 		}
 
 		$properties        = [];
@@ -1264,7 +1269,7 @@ class Idx_Api {
 	 */
 	public function city_list( $list_id ) {
 
-		$city_list = $this->idx_api( 'cities/' . $list_id, IDX_API_DEFAULT_VERSION, 'clients' );
+		$city_list = $this->idx_api( 'cities/' . rawurlencode( $list_id ), IDX_API_DEFAULT_VERSION, 'clients' );
 
 		return $city_list;
 	}

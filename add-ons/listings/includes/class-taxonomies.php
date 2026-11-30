@@ -673,7 +673,7 @@ class WP_Listings_Taxonomies {
 	 */
 	public function tax_reorder() {
 		$wp_listings_taxes = get_option( 'wp_listings_taxonomies' );
-		if ( $_POST ) {
+		if ( $_POST && isset( $_POST['wp_listings_taxonomy'] ) && current_user_can( 'manage_options' ) && check_admin_referer( 'wp_listings_tax_reorder' ) ) {
 			$new_order                   = $this->wp_listings_sanitize_array_items( $_POST['wp_listings_taxonomy'] );
 			$wp_listings_taxes_reordered = array();
 			foreach ( $new_order as $tax ) {
@@ -702,6 +702,7 @@ class WP_Listings_Taxonomies {
 		<div class="col-wrap">
 		<p><?php esc_html_e( 'Drag and Drop to reorder', 'wp-listings' ); ?></p>
 		<form method="post">
+		<?php wp_nonce_field( 'wp_listings_tax_reorder' ); ?>
 		<ul id="sortable">
 			<?php
 			foreach ( $wp_listings_taxes as $wp_listings_tax_key => $wp_listings_tax_value ) {

@@ -38,7 +38,7 @@ function wp_listings_init() {
 	add_action( 'wp_enqueue_scripts', 'add_wp_listings_scripts' );
 	/** Registers and enqueues scripts for single listings */
 	function add_wp_listings_scripts() {
-		wp_register_script( 'wp-listings-single', IMPRESS_IDX_URL . 'assets/js/single-listing.min.js', [ 'jquery', 'jquery-ui-tabs', 'jquery-validate' ], '1.0', false ); // enqueued only on single listings.
+		wp_register_script( 'wp-listings-single', IMPRESS_IDX_URL . 'assets/js/single-listing.min.js', [ 'jquery', 'jquery-ui-tabs' ], '1.0', false ); // enqueued only on single listings.
 		wp_add_inline_script( 'wp-listings-single', 'var ajaxurl = "' . admin_url( 'admin-ajax.php' ) . '"' );
 		wp_register_script( 'jquery-validate', IMPRESS_IDX_URL . 'assets/js/jquery.validate.min.js', [ 'jquery' ], '1.0', true ); // enqueued only on single listings.
 		wp_register_script( 'fitvids', IMPRESS_IDX_URL . 'assets/js/jquery.fitvids.min.js', [ 'jquery' ], '1.0', true ); // enqueued only on single listings.
