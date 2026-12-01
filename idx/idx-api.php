@@ -886,7 +886,11 @@ class Idx_Api {
 
 		foreach ( $links as $link ) {
 			if ( $link->systemresults ) {
-				$results_url = $link->url;
+				// The omnibar navigates to this URL, so only accept http(s).
+				$url = esc_url_raw( (string) $link->url, array( 'http', 'https' ) );
+				if ( '' !== $url ) {
+					$results_url = $url;
+				}
 			}
 		}
 

@@ -152,12 +152,16 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Fix: Verify a security nonce when reordering listing taxonomies, and validate the property type, saved link, city list, and agent IDs sent to the IDX Broker API.
 * Update: Listing pages no longer load jQuery Validation, which no plugin template used. Custom theme templates that relied on it for an #inquiry-form will no longer get client-side validation from the plugin.
 * Fix: Advanced fields imported from IDX Broker no longer disappear after a listing is saved (regression in 3.3.2).
-* Fix: Video and map embed codes using https iframes display again on listings authored by agents.
 * Fix: Restrict the HTML allowed in lead notes shown in the Leads screen.
 * Fix: Remove unused admin scripts that could be triggered from post content, and only load the Contact Form 7 tooltip script on its settings screen.
 * Fix: Stop exposing rich-text listing fields and coordinates to raw writes through the Jetpack JSON API.
 * Fix: Validate the MLS ID in city link counts and the omnibar agent ID, verify a nonce on Gravity Forms lead settings, and reject out-of-range map coordinates.
 * Update: Plugin scripts now use the plugin version for cache busting.
+* Fix: Listing video and map embeds are limited to https iframes from YouTube, Vimeo, Google Maps, and Matterport (filterable), and are kept when agents save a listing.
+* Fix: Filter HTML in listing and agent content imported from IDX Broker.
+* Fix: Only accept http(s) IDX results URLs for the omnibar search.
+* Fix: Show the Contact Form 7 lead settings help text as plain text.
+* Fix: The listing inquiry form and the IDX page link shortcode only use published content.
 
 = 3.3.2 =
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).

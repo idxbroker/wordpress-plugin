@@ -360,7 +360,7 @@ class WP_Listings {
 			}
 
 			if ( in_array( $key, $this->rich_text_details, true ) ) {
-				$sanitized[ $key ] = $allow_unfiltered ? $value : wp_kses_post( $value );
+				$sanitized[ $key ] = $allow_unfiltered ? $value : wp_listings_sanitize_rich_html( $value );
 				continue;
 			}
 

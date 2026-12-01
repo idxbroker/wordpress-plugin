@@ -116,7 +116,8 @@ class Register_Idx_Shortcodes {
 		if ( ! is_null( $title ) ) {
 			$title = esc_attr($title);
 			$page      = get_page_by_title( $title );
-			if ( ! $page ) {
+			// Only link to published pages, so draft or private titles are never shown.
+			if ( ! $page || 'publish' !== $page->post_status ) {
 				return false;
 			}
 			return '<a href="' . esc_url( get_permalink( $page->ID ) ) . '">' . esc_html( $page->post_title ) . '</a>';

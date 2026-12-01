@@ -287,6 +287,11 @@ function listing_inquiry_request() {
 
 	$post = get_post( $form_data['inquiryPostID'] );
 
+	// Only published listings can be inquired about, so draft or private titles never reach emails or IDX notes.
+	if ( ! $post || 'listing' !== $post->post_type || 'publish' !== $post->post_status ) {
+		wp_send_json( 'No ID Provided' );
+	}
+
 	foreach ( $leads as $lead ) {
 		if ( strcasecmp( $lead->email, $form_data['inquiryEmail'] ) == 0 ) {
 			$lead_id = $lead->id;

@@ -528,7 +528,7 @@ class WPL_Idx_Listing {
 			// Set attachment data.
 			$attachment = array(
 				'post_mime_type' => $wp_filetype['type'],
-				'post_title'     => $idx_featured_listing_data['listingID'] . ( isset( $idx_featured_listing_data['address'] ) ? ' - ' . $idx_featured_listing_data['address'] : '' ),
+				'post_title'     => sanitize_text_field( $idx_featured_listing_data['listingID'] . ( isset( $idx_featured_listing_data['address'] ) ? ' - ' . $idx_featured_listing_data['address'] : '' ) ),
 				'post_content'   => '',
 				'post_status'    => 'inherit',
 			);

@@ -156,7 +156,7 @@ function wp_listings_is_valid_coordinate( $value, $limit ) {
  * printed as HTML. Content written by an author who may not post unfiltered
  * HTML is filtered on output, so values stored before they were sanitized on
  * save, or written through another path, cannot run script. Video and map
- * embeds are allowed as long as they are https iframes.
+ * embeds from known hosts are kept (see wp_listings_sanitize_rich_html()).
  *
  * @param WP_Post $post     Listing post.
  * @param string  $meta_key Rich-text meta key, e.g. '_listing_gallery'.
@@ -169,19 +169,78 @@ function wp_listings_get_rich_meta( $post, $meta_key ) {
 		return $value;
 	}
 
-	$value = wp_kses( $value, wp_listings_rich_meta_allowed_html() );
+	return wp_listings_sanitize_rich_html( $value );
+}
+/**
+ * Sanitizes rich-text listing HTML for users who cannot post unfiltered HTML.
+ *
+ * Allows post content plus embed iframes. Each iframe is rebuilt from its
+ * parsed attributes and kept only when its src is https on an allowed embed
+ * host; everything else about it, including inner content, is dropped.
+ *
+ * @param string $value Raw HTML.
+ * @return string Sanitized HTML.
+ */
+function wp_listings_sanitize_rich_html( $value ) {
+	$value = wp_kses( (string) $value, wp_listings_rich_meta_allowed_html() );
 
-	// Only keep embeds that load over https.
 	return preg_replace_callback(
-		'#<iframe\b[^>]*>(?:.*?</iframe>)?#is',
-		function ( $match ) {
-			return preg_match( '#\ssrc="https://[^"]+"#i', $match[0] ) ? $match[0] : '';
-		},
+		'#<iframe\b([^>]*)>(?:.*?</iframe>)?#is',
+		'wp_listings_rebuild_embed_iframe',
 		$value
 	);
 }
 /**
- * HTML allowed in rich-text listing fields on output: post content plus iframes.
+ * Rebuilds one iframe from its opening-tag attributes, or removes it.
+ *
+ * @param array $match preg match: [0] whole iframe, [1] opening-tag attributes.
+ * @return string Clean iframe markup, or an empty string.
+ */
+function wp_listings_rebuild_embed_iframe( $match ) {
+	$attributes = wp_kses_hair( $match[1], array( 'https' ) );
+	if ( empty( $attributes['src']['value'] ) ) {
+		return '';
+	}
+
+	$src    = $attributes['src']['value'];
+	$scheme = wp_parse_url( $src, PHP_URL_SCHEME );
+	$host   = wp_parse_url( $src, PHP_URL_HOST );
+	if ( 'https' !== strtolower( (string) $scheme ) || ! in_array( strtolower( (string) $host ), wp_listings_allowed_embed_hosts(), true ) ) {
+		return '';
+	}
+
+	$html = '<iframe src="' . esc_url( $src, array( 'https' ) ) . '"';
+	foreach ( array( 'width', 'height', 'title', 'frameborder', 'loading', 'referrerpolicy' ) as $name ) {
+		if ( isset( $attributes[ $name ]['value'] ) && '' !== $attributes[ $name ]['value'] ) {
+			$html .= ' ' . $name . '="' . esc_attr( $attributes[ $name ]['value'] ) . '"';
+		}
+	}
+	if ( isset( $attributes['allowfullscreen'] ) ) {
+		$html .= ' allowfullscreen';
+	}
+
+	return $html . '></iframe>';
+}
+/**
+ * Hosts that listing video and map embeds may load from.
+ *
+ * @return array Lowercase host names.
+ */
+function wp_listings_allowed_embed_hosts() {
+	$hosts = array(
+		'www.youtube.com',
+		'youtube.com',
+		'www.youtube-nocookie.com',
+		'player.vimeo.com',
+		'www.google.com',
+		'maps.google.com',
+		'my.matterport.com',
+	);
+
+	return array_map( 'strtolower', (array) apply_filters( 'wp_listings_allowed_embed_hosts', $hosts ) );
+}
+/**
+ * HTML allowed in rich-text listing fields: post content plus embed iframes.
  *
  * @return array Allowed tags and attributes for wp_kses().
  */
@@ -193,11 +252,9 @@ function wp_listings_rich_meta_allowed_html() {
 		'height'          => true,
 		'title'           => true,
 		'frameborder'     => true,
-		'allow'           => true,
 		'allowfullscreen' => true,
 		'loading'         => true,
 		'referrerpolicy'  => true,
-		'style'           => true,
 	);
 
 	return $allowed;
