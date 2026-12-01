@@ -51,7 +51,7 @@ class IDX_Leads_CF7 {
 		}
 		wp_enqueue_script( 'jquery' );
 		wp_enqueue_script( 'jquery-ui-tooltip' );
-		wp_enqueue_script( 'idx-tooltip', IMPRESS_IDX_URL . 'assets/js/tooltip.js', [], IDX_WP_PLUGIN_VERSION, false );
+		wp_enqueue_script( 'idx-tooltip', IMPRESS_IDX_URL . 'assets/js/tooltip.js', [], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, false );
 		wp_enqueue_style( 'idx-tooltip-css', IMPRESS_IDX_URL . 'assets/css/tooltip.min.css', [], '1.0.0' );
 	}
 

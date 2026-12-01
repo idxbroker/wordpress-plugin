@@ -123,7 +123,7 @@ class Lead_Management {
 		$screen_id = get_current_screen();
 		if ( 'leads_page_edit-lead' === $screen_id->id || 'toplevel_page_leads' === $screen_id->id ) {
 
-			wp_enqueue_script( 'idx_lead_ajax_script', IMPRESS_IDX_URL . 'assets/js/idx-leads.js', [ 'jquery' ], IDX_WP_PLUGIN_VERSION, false );
+			wp_enqueue_script( 'idx_lead_ajax_script', IMPRESS_IDX_URL . 'assets/js/idx-leads.js', [ 'jquery' ], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, false );
 			wp_localize_script(
 				'idx_lead_ajax_script',
 				'IDXLeadAjax',

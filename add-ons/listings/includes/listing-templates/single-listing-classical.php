@@ -53,7 +53,7 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_script( 'smoothscroll' );
 	wp_enqueue_script( 'bootstrap' );
 	wp_enqueue_script( 'wp-listings-single' );
-	wp_enqueue_script( 'impb-classical-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-classical.min.js', [], IDX_WP_PLUGIN_VERSION, false );
+	wp_enqueue_script( 'impb-classical-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-classical.min.js', [], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, false );
 	// Dequeue any known themes that conflict with single page listing layout.
 	wp_dequeue_style( 'twenty-twenty-one-style' );
 }

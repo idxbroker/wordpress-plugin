@@ -50,7 +50,7 @@ class Create_Omnibar {
 		if ( ! empty( $styles ) ) {
 			wp_enqueue_style( 'idx-omnibar', plugins_url( '../../assets/css/widgets/idx-omnibar.min.css', dirname( __FILE__ ) ) );
 		}
-		wp_register_script( 'idx-omnibar-js', plugins_url( '../../assets/js/idx-omnibar.min.js', dirname( __FILE__ ) ), array( 'wp-api' ), IDX_WP_PLUGIN_VERSION, true );
+		wp_register_script( 'idx-omnibar-js', plugins_url( '../../assets/js/idx-omnibar.min.js', dirname( __FILE__ ) ), array( 'wp-api' ), \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, true );
 		// inserts inline variable for the results page url
 		wp_localize_script( 'idx-omnibar-js', 'idxUrl', [ $idx_url ] );
 		wp_localize_script( 'idx-omnibar-js', 'sortOrder', [ $sort_order ] );
@@ -108,7 +108,7 @@ EOD;
 		if ( ! empty( $styles ) ) {
 			wp_enqueue_style( 'idx-omnibar', plugins_url( '../../assets/css/widgets/idx-omnibar.min.css', dirname( __FILE__ ) ), [], '1.0.0' );
 		}
-		wp_register_script( 'idx-omnibar-js', plugins_url( '../../assets/js/idx-omnibar.min.js', dirname( __FILE__ ) ), array( 'wp-api' ), IDX_WP_PLUGIN_VERSION, true );
+		wp_register_script( 'idx-omnibar-js', plugins_url( '../../assets/js/idx-omnibar.min.js', dirname( __FILE__ ) ), array( 'wp-api' ), \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, true );
 		// inserts inline variable for the results page url.
 		wp_localize_script( 'idx-omnibar-js', 'idxUrl', [ $idx_url ] );
 		wp_localize_script( 'idx-omnibar-js', 'sortOrder', [ $sort_order ] );
