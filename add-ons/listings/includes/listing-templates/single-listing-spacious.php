@@ -53,7 +53,7 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_script( 'fitvids' );
 	wp_enqueue_script( 'smoothscroll' );
 	wp_enqueue_script( 'wp-listings-single' );
-	wp_enqueue_script( 'impb-spacious-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-spacious.min.js', [], '1.0', false );
+	wp_enqueue_script( 'impb-spacious-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-spacious.min.js', [], IDX_WP_PLUGIN_VERSION, false );
 	// Dequeue any known themes that conflict with single page listing layout.
 	wp_dequeue_style( 'twenty-twenty-one-style' );
 }

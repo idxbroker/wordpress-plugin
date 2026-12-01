@@ -123,7 +123,7 @@ class Lead_Management {
 		$screen_id = get_current_screen();
 		if ( 'leads_page_edit-lead' === $screen_id->id || 'toplevel_page_leads' === $screen_id->id ) {
 
-			wp_enqueue_script( 'idx_lead_ajax_script', IMPRESS_IDX_URL . 'assets/js/idx-leads.js', [ 'jquery' ], '3.3.1', false );
+			wp_enqueue_script( 'idx_lead_ajax_script', IMPRESS_IDX_URL . 'assets/js/idx-leads.js', [ 'jquery' ], IDX_WP_PLUGIN_VERSION, false );
 			wp_localize_script(
 				'idx_lead_ajax_script',
 				'IDXLeadAjax',
@@ -1060,6 +1060,18 @@ class Lead_Management {
 
 					// prepare notes for display.
 					if ( $notes_array ) {
+						$note_tags = array(
+							'a'      => array( 'href' => true ),
+							'br'     => array(),
+							'p'      => array(),
+							'strong' => array(),
+							'em'     => array(),
+							'b'      => array(),
+							'i'      => array(),
+							'ul'     => array(),
+							'ol'     => array(),
+							'li'     => array(),
+						);
 						foreach ( $notes_array as $note ) {
 
 							// Skip large HTML table notes that are non-editable.
@@ -1071,7 +1083,9 @@ class Lead_Management {
 
 							echo '<tr id="note-id-' . esc_attr( $note['id'] ) . '" class="note-row note-id-' . esc_attr( $note['id'] ) . '">';
 							echo '<td class="mdl-data-table__cell--non-numeric">' . esc_html( $nice_date ) . '</td>';
-							echo '<td class="mdl-data-table__cell--non-numeric note"><div class="render-note-' . esc_attr( $note['id'] ) . '">' . wp_kses_post( str_replace( '&quot;', '"', str_replace( '&gt;', '>', str_replace( '&lt;', '<', $note['note'] ) ) ) ) . '</div></td>';
+							// Notes can come from website visitors (lead forms), so only allow plain formatting and links with an href.
+							$note_html = wp_kses( str_replace( '&quot;', '"', str_replace( '&gt;', '>', str_replace( '&lt;', '<', $note['note'] ) ) ), $note_tags );
+							echo '<td class="mdl-data-table__cell--non-numeric note"><div class="render-note-' . esc_attr( $note['id'] ) . '">' . wp_targeted_link_rel( $note_html ) . '</div></td>';
 							echo '<td class="mdl-data-table__cell--non-numeric">
 										<a href="#TB_inline?width=600&height=350&inlineId=edit-lead-note" class="edit-note thickbox" id="edit-note-' . esc_attr( $note['id'] ) . '" data-id="' . esc_attr( $lead_id ) . '" data-noteid="' . esc_attr( $note['id'] ) . '" data-note="' . esc_attr( $note['note'] ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'idx_lead_note_edit_nonce' ) ) . '"><i class="material-icons md-18">create</i><div class="mdl-tooltip" data-mdl-for="edit-note-' . esc_attr( $note['id'] ) . '">Edit Note</div></a>
 

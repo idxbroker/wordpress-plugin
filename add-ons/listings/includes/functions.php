@@ -118,27 +118,45 @@ function wp_listings_get_city($post_id = null) {
  */
 function wp_listings_get_coordinate( $post_id, $meta_key ) {
 	$value = trim( (string) get_post_meta( $post_id, $meta_key, true ) );
+	$limit = '_listing_latitude' === $meta_key ? 90 : 180;
 
-	return is_numeric( $value ) ? (float) $value : null;
+	return wp_listings_is_valid_coordinate( $value, $limit ) ? (float) $value : null;
 }
 /**
  * Sanitizes a submitted map coordinate before it is stored.
  *
  * @param mixed $value Submitted latitude or longitude.
- * @return string The trimmed value when numeric, otherwise an empty string.
+ * @param int   $limit 90 for latitude, 180 for longitude.
+ * @return string The trimmed value when it is a valid coordinate, otherwise an empty string.
  */
-function wp_listings_sanitize_coordinate( $value ) {
+function wp_listings_sanitize_coordinate( $value, $limit = 180 ) {
 	$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 
-	return is_numeric( $value ) ? $value : '';
+	return wp_listings_is_valid_coordinate( $value, $limit ) ? $value : '';
+}
+/**
+ * Checks that a value is a finite number within +/- $limit degrees.
+ *
+ * @param string $value Coordinate as text.
+ * @param int    $limit 90 for latitude, 180 for longitude.
+ * @return bool
+ */
+function wp_listings_is_valid_coordinate( $value, $limit ) {
+	if ( ! is_numeric( $value ) ) {
+		return false;
+	}
+	$number = (float) $value;
+
+	return is_finite( $number ) && abs( $number ) <= $limit;
 }
 /**
  * Returns a rich-text listing field that is safe to print.
  *
  * Rich-text fields (gallery, video, map, contact form, room summaries) are
  * printed as HTML. Content written by an author who may not post unfiltered
- * HTML is run through wp_kses_post() on output, so values stored before they
- * were sanitized on save, or written through another path, cannot run script.
+ * HTML is filtered on output, so values stored before they were sanitized on
+ * save, or written through another path, cannot run script. Video and map
+ * embeds are allowed as long as they are https iframes.
  *
  * @param WP_Post $post     Listing post.
  * @param string  $meta_key Rich-text meta key, e.g. '_listing_gallery'.
@@ -151,7 +169,38 @@ function wp_listings_get_rich_meta( $post, $meta_key ) {
 		return $value;
 	}
 
-	return wp_kses_post( $value );
+	$value = wp_kses( $value, wp_listings_rich_meta_allowed_html() );
+
+	// Only keep embeds that load over https.
+	return preg_replace_callback(
+		'#<iframe\b[^>]*>(?:.*?</iframe>)?#is',
+		function ( $match ) {
+			return preg_match( '#\ssrc="https://[^"]+"#i', $match[0] ) ? $match[0] : '';
+		},
+		$value
+	);
+}
+/**
+ * HTML allowed in rich-text listing fields on output: post content plus iframes.
+ *
+ * @return array Allowed tags and attributes for wp_kses().
+ */
+function wp_listings_rich_meta_allowed_html() {
+	$allowed           = wp_kses_allowed_html( 'post' );
+	$allowed['iframe'] = array(
+		'src'             => true,
+		'width'           => true,
+		'height'          => true,
+		'title'           => true,
+		'frameborder'     => true,
+		'allow'           => true,
+		'allowfullscreen' => true,
+		'loading'         => true,
+		'referrerpolicy'  => true,
+		'style'           => true,
+	);
+
+	return $allowed;
 }
 /**
  * Controls output of address

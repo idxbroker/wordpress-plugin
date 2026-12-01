@@ -212,8 +212,13 @@ var idxOmnibar = function(jsonData){
 	var foundResult = false;
 
 	var goToResultsPage = function (input, url, additionalQuery, listingID){
+		// agentHeaderID is only localized on multisite. Ignore anything that isn't a plain value,
+		// such as an element that page content named "agentHeaderID".
 		if(typeof agentHeaderID !== 'undefined') {
-			additionalQuery = additionalQuery + '&agentHeaderID=' + agentHeaderID;
+			var agentId = Array.isArray(agentHeaderID) ? agentHeaderID[0] : agentHeaderID;
+			if(typeof agentId === 'string' || typeof agentId === 'number') {
+				additionalQuery = additionalQuery + '&agentHeaderID=' + encodeURIComponent(agentId);
+			}
 		}
 		if(listingID !== undefined){
 			return window.location = url + additionalQuery;

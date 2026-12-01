@@ -58,7 +58,9 @@ class IDX_Leads_GF {
 			$form_options['agent_id'] = '';
 		}
 
-		if ( isset( $_POST['submit'] ) ) {
+		$can_edit_forms = class_exists( 'GFCommon' ) ? GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) : current_user_can( 'manage_options' );
+
+		if ( isset( $_POST['submit'] ) && $can_edit_forms && check_admin_referer( 'idx_gf_lead_settings_' . $form_id ) ) {
 
 			$new_value                = array();
 			$new_value['enable_lead'] = isset( $_POST['enable_lead'] ) ? (int) sanitize_text_field( stripslashes( $_POST['enable_lead'] ) ) : 0;
@@ -71,6 +73,7 @@ class IDX_Leads_GF {
 		?>
 			<h3><img src="https://idx-staticassets.s3.amazonaws.com/images/idx-logo.svg" alt="" style="max-height:25px"></h3>
 			<form action="" method="post" id="gform_form_settings">
+				<?php wp_nonce_field( 'idx_gf_lead_settings_' . $form_id ); ?>
 				<div class="gform-settings-panel gform-settings-panel--full gform-settings-panel--with-title" id="gform-settings-section-lead-capture">
 					<div class="gform-settings-panel__title gform-settings-panel__title--header">Lead Capture Settings</div>
 					<div class="gform-settings-panel__content">

@@ -1,4 +1,4 @@
-/* global jQuery, wp_listings_adminL10n, idxImportListingObj, ajaxurl, confirm, wp */
+/* global jQuery, wp_listings_adminL10n, ajaxurl, confirm, wp */
 /* eslint no-undef: "error" */
 
 jQuery(document).ready(function ($) {
@@ -215,72 +215,6 @@ jQuery(document).ready(function ($) {
 
   /* === End term image JS. === */
 
-  /* Import Listings button */
-  jQuery(document).on('click', '.submit-imports-button', function (event) {
-    event.preventDefault()
-    const all = jQuery('.selected').not('.imported').contents()
-    const listings = []
-    for (let i = 0; i < all.length; i++) {
-      if (all[i].id) {
-        listings.push(all[i].id)
-      }
-    }
-    const listingsUrlString = listings.join(',')
-    jQuery.ajax({
-      type: 'get',
-      dataType: 'json',
-      url: idxImportListingObj.url + listingsUrlString,
-      data: {
-        listings: listingsUrlString
-      },
-      beforeSend: function (xhr) {
-        xhr.setRequestHeader('X-WP-Nonce', idxImportListingObj.nonce)
-      },
-      success: function (response) {
-        window.location.reload()
-      },
-      error: function (response) {
-        console.error(response)
-      }
-    })
-  })
-
-  /* Google My Business Settings */
-  jQuery(document).on('click', '#wpl-gmb-clear-settings-button', function (event) {
-    event.preventDefault()
-    const confirmation = confirm('Logout of Google My Business?')
-    if (confirmation) {
-      jQuery.get(
-        ajaxurl, {
-          action: 'impress_gmb_logout',
-          nonce: wp_listings_adminL10n['nonce-gmb-logout']
-        }, function (response) {
-          window.location.reload()
-        }
-      )
-    }
-  })
-
-  jQuery(document).on('click', '#wpl-reset-next-post-time-button', function (event) {
-    event.preventDefault()
-    const confirmation = confirm('Reset next scheduled post time to 12 hours from now?')
-    if (confirmation) {
-      const currentText = jQuery('#wpl-gmb-next-post-label').text()
-      jQuery('#wpl-gmb-next-post-label').html('<span class="dashicons dashicons-update wpl-dashicon"></span>').fadeIn('fast')
-      jQuery.get(
-        ajaxurl, {
-          action: 'wpl_reset_next_post_time_request',
-          nonce: wp_listings_adminL10n['nonce-gmb-reset-post-time']
-        }, function (response) {
-          if (response) {
-            jQuery('#wpl-gmb-next-post-label').text(response)
-          } else {
-            jQuery('#wpl-gmb-next-post-label').text(currentText)
-          }
-        }
-      )
-    }
-  })
 })
 
 function locationToggled () {

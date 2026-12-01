@@ -86,7 +86,7 @@ function wp_listings_update_listing_meta( $value, $object, $listing_meta_key ) {
 		return;
 	}
 	if ( '_listing_latitude' === $listing_meta_key || '_listing_longitude' === $listing_meta_key ) {
-		return update_post_meta( $object->ID, $listing_meta_key, wp_listings_sanitize_coordinate( $value ) );
+		return update_post_meta( $object->ID, $listing_meta_key, wp_listings_sanitize_coordinate( $value, '_listing_latitude' === $listing_meta_key ? 90 : 180 ) );
 	}
 	$value = sanitize_text_field( $value );
 	return update_post_meta( $object->ID, $listing_meta_key, wp_strip_all_tags( $value ) );
@@ -107,13 +107,33 @@ add_filter( 'rest_api_allowed_post_types', 'wp_listings_allow_post_types' );
  */
 function wp_listings_rest_api_allowed_public_metadata( $allowed_meta_keys )
 {
-	// only run for REST API requests.
-	if ( ! defined( 'REST_API_REQUEST' ) || ! REST_API_REQUEST )
-		return;
+	// only run for REST API requests, and never drop keys other plugins added.
+	if ( ! defined( 'REST_API_REQUEST' ) || ! REST_API_REQUEST ) {
+		return $allowed_meta_keys;
+	}
 
-	$allowed_meta_keys = allowed_meta_keys();
+	/**
+	 * Jetpack writes public metadata without sanitizing it, so keep rich-text
+	 * fields (printed as HTML) and map coordinates (printed into JS) out of it.
+	 */
+	$excluded = array(
+		'_listing_gallery',
+		'_listing_video',
+		'_listing_map',
+		'_listing_contact_form',
+		'_listing_featured_on',
+		'_listing_home_sum',
+		'_listing_kitchen_sum',
+		'_listing_ktichen_sum',
+		'_listing_living_room',
+		'_listing_master_suite',
+		'_listing_school_neighborhood',
+		'_listing_disclaimer',
+		'_listing_latitude',
+		'_listing_longitude',
+	);
 
-	return $allowed_meta_keys;
+	return array_values( array_unique( array_merge( (array) $allowed_meta_keys, array_diff( allowed_meta_keys(), $excluded ) ) ) );
 }
 add_filter( 'rest_api_allowed_public_metadata', 'wp_listings_rest_api_allowed_public_metadata' );
 

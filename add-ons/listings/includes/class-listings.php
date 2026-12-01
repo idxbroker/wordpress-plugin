@@ -291,7 +291,7 @@ class WP_Listings {
 			return;
 		}
 
-		$property_details = $this->sanitize_property_details( $_POST['wp_listings'] );
+		$property_details = $this->sanitize_property_details( $_POST['wp_listings'], $post->ID );
 
 		if ( ! isset( $property_details['_listing_hide_price'] ) ) {
 				$property_details['_listing_hide_price'] = 0;
@@ -316,9 +316,10 @@ class WP_Listings {
 	 * cannot store a script payload. Every other field is single-line text.
 	 *
 	 * @param array $property_details Raw, slashed `wp_listings` request data.
+	 * @param int   $post_id          Listing being saved, used to merge advanced fields.
 	 * @return array Unslashed, sanitized meta keyed by meta key.
 	 */
-	public function sanitize_property_details( $property_details ) {
+	public function sanitize_property_details( $property_details, $post_id = 0 ) {
 
 		$allow_unfiltered = current_user_can( 'unfiltered_html' );
 		$allowed_keys     = $this->get_metabox_meta_keys();
@@ -326,7 +327,7 @@ class WP_Listings {
 
 		foreach ( (array) wp_unslash( $property_details ) as $key => $value ) {
 
-			$key = sanitize_key( $key );
+			$key = $this->clean_meta_key( $key );
 
 			/** Only store fields the listing edit screen actually provides */
 			if ( ! in_array( $key, $allowed_keys, true ) ) {
@@ -334,16 +335,27 @@ class WP_Listings {
 			}
 
 			if ( '_listing_latitude' === $key || '_listing_longitude' === $key ) {
-				$sanitized[ $key ] = wp_listings_sanitize_coordinate( $value );
+				$sanitized[ $key ] = wp_listings_sanitize_coordinate( $value, '_listing_latitude' === $key ? 90 : 180 );
 				continue;
 			}
 
 			if ( '_advanced_fields' === $key ) {
-				$advanced_fields = array();
-				foreach ( (array) $value as $field_key => $field_value ) {
-					$advanced_fields[ sanitize_key( $field_key ) ] = sanitize_text_field( $field_value );
+				/**
+				 * Advanced field keys come from the IDX import and are case-sensitive
+				 * (for example "poolYN"). Only update keys the listing already has, and
+				 * keep the ones the edit screen hides.
+				 */
+				$stored = $post_id ? get_post_meta( $post_id, '_advanced_fields', true ) : array();
+				if ( ! is_array( $stored ) || empty( $stored ) ) {
+					continue;
 				}
-				$sanitized[ $key ] = $advanced_fields;
+				foreach ( (array) $value as $field_key => $field_value ) {
+					$field_key = $this->clean_meta_key( $field_key );
+					if ( array_key_exists( $field_key, $stored ) && is_scalar( $field_value ) ) {
+						$stored[ $field_key ] = sanitize_text_field( $field_value );
+					}
+				}
+				$sanitized[ $key ] = $stored;
 				continue;
 			}
 
@@ -394,7 +406,20 @@ class WP_Listings {
 
 		$keys = (array) apply_filters( 'wp_listings_metabox_meta_keys', $keys );
 
-		return array_unique( array_map( 'sanitize_key', $keys ) );
+		return array_unique( array_map( array( $this, 'clean_meta_key' ), $keys ) );
+	}
+
+	/**
+	 * Strips a meta key down to letters, numbers, underscores and hyphens.
+	 *
+	 * Unlike sanitize_key() this keeps the key's case, because imported advanced
+	 * fields and keys added through filters can be mixed-case.
+	 *
+	 * @param mixed $key Submitted key.
+	 * @return string Cleaned key.
+	 */
+	public function clean_meta_key( $key ) {
+		return preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $key );
 	}
 
 	/**
