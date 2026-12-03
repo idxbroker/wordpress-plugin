@@ -337,7 +337,7 @@ function listing_inquiry_request() {
 			'accesskey'    => get_option( 'idx_broker_apikey' ),
 			'outputtype'   => 'json',
 		],
-		'sslverify' => false,
+		'sslverify' => \IDX\Idx_Api::ssl_verify(),
 		'body'      => http_build_query( $note ),
 	];
 

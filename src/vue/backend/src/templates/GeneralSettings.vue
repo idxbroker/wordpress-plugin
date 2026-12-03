@@ -76,14 +76,74 @@
                 ></idx-toggle-slider>
             </idx-block>
         </idx-form-group>
+        <idx-form-group v-if="showSslVerify">
+            <idx-block className="form-content__label">
+                <idx-block tag="h2" className="form-content__title">Verify IDX Broker Secure Connection</idx-block>
+                <p>Checks that IMPress is connecting to IDX Broker's real, secure servers before trusting any listing, agent or lead data. Keep this on unless IDX Broker support asks you to turn it off. Changes to this setting are saved immediately.</p>
+            </idx-block>
+            <idx-block className="form-content__toggle">
+                {{ sslVerifyLabel }}
+                <idx-toggle-slider
+                    :key="sslToggleKey"
+                    uncheckedState="No"
+                    checkedState="Yes"
+                    :active="verifySSL"
+                    :disabled="formDisabled"
+                    :label="sslVerifyLabel"
+                    @toggle="sslVerifyToggled"
+                ></idx-toggle-slider>
+            </idx-block>
+            <SslVerifyWarning
+                :show="showSslWarning"
+                @cancel="cancelSslWarning"
+                @confirm="confirmSslWarning"
+            />
+        </idx-form-group>
     </idx-block>
 </template>
 <script>
+import SslVerifyWarning from '@/components/SslVerifyWarning.vue'
 
 export default {
     name: 'GeneralSettings',
     inheritAttrs: false,
+    components: {
+        SslVerifyWarning
+    },
+    data () {
+        return {
+            showSslWarning: false,
+            sslToggleKey: 0
+        }
+    },
+    methods: {
+        // Turning checks back on needs no warning. Turning them off asks first.
+        sslVerifyToggled () {
+            if (this.verifySSL) {
+                this.showSslWarning = true
+            } else {
+                this.$emit('ssl-verify-change', true)
+            }
+        },
+        cancelSslWarning () {
+            this.showSslWarning = false
+            // Re-render the toggle so its checkbox matches the unchanged setting.
+            this.sslToggleKey++
+        },
+        confirmSslWarning () {
+            this.showSslWarning = false
+            this.$emit('ssl-verify-change', false)
+        }
+    },
     props: {
+        showSslVerify: {
+            type: Boolean,
+            default: false
+        },
+        verifySSL: {
+            type: Boolean,
+            default: true
+        },
         optOut: {
             type: Boolean,
             default: false
@@ -108,6 +168,7 @@ export default {
     created () {
         this.toggleLabel = 'Enable Google reCAPTCHA'
         this.dataCollectionLabel = 'Opt-Out'
+        this.sslVerifyLabel = 'Verify secure connection'
         this.updateFrequencyOptions = [
             { value: 'five_minutes', label: 'Every 5 Minutes' },
             { value: 'hourly', label: 'Hourly' },

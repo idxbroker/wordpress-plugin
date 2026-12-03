@@ -162,6 +162,8 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Fix: Only accept http(s) IDX results URLs for the omnibar search.
 * Fix: Show the Contact Form 7 lead settings help text as plain text.
 * Fix: The listing inquiry form and the IDX page link shortcode only use published content.
+* Fix: Verify TLS certificates on all requests to the IDX Broker API by default.
+* Update: Add a "Verify IDX Broker Secure Connection" setting under IMPress > General Settings. Turning it off shows a warning and requires confirmation.
 
 = 3.3.2 =
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).

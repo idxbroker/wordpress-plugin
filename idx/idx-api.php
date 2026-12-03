@@ -215,7 +215,7 @@ class Idx_Api {
 		$params = array_merge(
 			array(
 				'timeout'   => 120,
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'headers'   => $headers,
 			),
 			$params
@@ -544,6 +544,19 @@ class Idx_Api {
 	private function clear_global_auth_failure_state( $main_site_cache ) {
 		self::purge_auth_state_options_static( $main_site_cache );
 		self::purge_auth_notice_dismissal_static( $main_site_cache );
+	}
+
+	/**
+	 * Whether requests to IDX Broker should verify the server's TLS certificate.
+	 *
+	 * On by default. Admins can turn it off under IMPress > General Settings
+	 * (option `idx_broker_verify_ssl`), and code can override it with the
+	 * `impress_idx_sslverify` filter.
+	 *
+	 * @return bool
+	 */
+	public static function ssl_verify() {
+		return (bool) apply_filters( 'impress_idx_sslverify', (bool) get_option( 'idx_broker_verify_ssl', 1 ) );
 	}
 
 	/**

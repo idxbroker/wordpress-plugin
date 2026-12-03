@@ -17,8 +17,10 @@
         />
         <GeneralSettings
             :formDisabled="formDisabled"
+            :showSslVerify="true"
             v-bind="localStateValues"
             @form-field-update="formUpdate"
+            @ssl-verify-change="saveSslVerify"
         />
         <idx-button size="lg" @click="save">Save</idx-button>
         <template #related>
@@ -72,6 +74,32 @@ export default {
                 this.success = data.isValid
                 this.scrollToTop()
             })
+        },
+        /*
+         * Saves the certificate-verification setting right away, on its own, so it
+         * doesn't wait for the Save button or save any other unsaved changes.
+         */
+        async saveSslVerify (value) {
+            this.formDisabled = true
+            try {
+                const { status } = await this[repo].post({ verifySSL: value })
+                if (status === 204) {
+                    this.$store.dispatch(`${this.module}/setItem`, { key: 'verifySSL', value })
+                    this.showNotification(value ? 'Secure connection checks are on.' : 'Secure connection checks are off.', false)
+                } else {
+                    this.showNotification('We\'re experiencing a problem, please try again', true)
+                }
+            } catch (error) {
+                this.showNotification('We\'re experiencing a problem, please try again', true)
+            }
+            this.formDisabled = false
+        },
+        showNotification (text, error) {
+            this.scrollToTop()
+            this.$store.dispatch('alerts/setItem', { key: 'notification', value: { show: true, error, text } })
+            setTimeout(() => {
+                this.$store.dispatch('alerts/setItem', { key: 'notification', value: { show: false, error, text } })
+            }, 3000)
         },
         refreshPluginOptions () {
             this.save('', { apiKey: this.localStateValues.apiKey }, 'Plugin Options have been refreshed.')

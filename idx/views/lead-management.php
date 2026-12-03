@@ -171,7 +171,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => $fields,
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -220,7 +220,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => $_POST['fields'],
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -260,7 +260,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => $_POST['note'],
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -302,7 +302,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => $_POST['note'],
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -353,7 +353,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => http_build_query( $property_array ),
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -405,7 +405,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => http_build_query( $property_array ),
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -446,7 +446,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => null,
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -486,7 +486,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => null,
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -525,7 +525,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => null,
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -564,7 +564,7 @@ class Lead_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => null,
 			);
 			$response = wp_remote_request( $api_url, $args );
