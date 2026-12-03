@@ -44,6 +44,13 @@ class IMPress_Listings_Import_Process extends WP_Background_Process {
 			}
 		}
 
+		/*
+		 * This runs in a background request that carries the importing admin's
+		 * cookies, so WordPress would save the IDX text unfiltered. Filter it here.
+		 */
+		$opts['post_content'] = wp_kses_post( strip_shortcodes( (string) ( $opts['post_content'] ?? '' ) ) );
+		$opts['post_title']   = sanitize_text_field( (string) ( $opts['post_title'] ?? '' ) );
+
 		// Add the post.
 		$add_post = wp_insert_post( $opts, true );
 

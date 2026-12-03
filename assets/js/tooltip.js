@@ -5,8 +5,9 @@ jQuery(document).ready(function() {
 function idx_initialize_tooltips() {
 	jQuery('.idx_tooltip').tooltip({
 		show: 500,
+		// Show the title as plain text, never as HTML.
 		content: function () {
-			return jQuery(this).prop('title');
+			return jQuery('<div>').text(jQuery(this).prop('title')).html();
 		},
 		open: function (event, ui) {
 			if (typeof(event.originalEvent) === 'undefined') {

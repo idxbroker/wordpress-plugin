@@ -4,8 +4,8 @@ Author: IDX, LLC
 Author URL: https://idxbroker.com
 **Tags:** IDX, MLS, multiple listing service, impress, idx impress, impress for idx broker, IDX plugin, idx broker, idxbroker, idx broker platinum, idx wordpress, idx wordpress plugin, integrated idx, real estate, real estate wordpress, RETS, wordpress idx, wordpress mls, WordPress Plugin, platinum, realtor, idx broker lite, idx lite, idxbroker lite, crm
 **Requires at least:** 5.3
-**Tested up to:** 7.1.3.
-**Stable tag:** 3.3.2
+**Tested up to:** 7.1.5.
+**Stable tag:** 3.3.3
 **Minimum PHP:** 7.1.8
 **License:** GPLv2 or later
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
@@ -111,6 +111,38 @@ This plugin requires PHP 7.0 or higher. For security reasons, we recommend updat
 For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or IMPress Agents already installed, the plugins will continue to work as-is. However, if the user selects ‘Enable Listings’ or ‘Enable Agents’ in the new IMPress for IDX dashboard, the legacy IMPress Listings/Agents will be deactivated and the new consolidated version of the plugin will be used. Any existing data for Listings/Agents will be unaffected.
 
 ## Changelog ##
+
+### 3.3.3 ###
+* Fix: Validate listing map latitude and longitude as numbers and output them safely, preventing stored XSS by Contributor-level users (CVE-2026-54869).
+* Fix: The "View full listing details" link in the Classical, Elegant, Luxurious, Solid, and Spacious listing templates now rejects unsafe URLs such as javascript: (CVE-2026-54869).
+* Fix: Listing edits now save only known listing fields.
+* Fix: Escape agent names and links on the agent archive, the listing taxonomy archive title, and listing term lists.
+* Fix: Escape rich-text listing fields (gallery, video, map, contact form, and room summaries) when displayed, so content saved by Contributor-level users before 3.3.2 cannot run scripts (CVE-2026-54869).
+* Fix: Escape lead email addresses in the Leads table.
+* Fix: Escape IDX Broker data in imported listing galleries, the dashboard Popular Listings panel, omnibar search suggestions, the multisite agent list, and the middleware widget settings, and only redirect to http(s) lead login URLs.
+* Fix: Sanitize the multisite agent ID, the omnibar widget title, and omnibar custom field settings.
+* Fix: Verify the security nonce and permissions when applying an IDX page wrapper from the editor.
+* Fix: Agent edits now save only known agent fields, and listings only accept available listing templates.
+* Breaking change: Omnibar search suggestions are now always displayed as plain text. Custom fields added to the omnibar by hand that contain HTML markup will show the markup as text instead of rendering it. Remove any HTML from custom omnibar fields after updating.
+* Fix: Listing page tabs no longer load content from URLs, preventing script injection through listing content (CVE-2026-54869).
+* Fix: Ignore smooth-scroll options embedded in links on the Classical, Solid, and Spacious listing templates.
+* Fix: Escape lead note and saved property text when it is redisplayed after editing in the Leads screen.
+* Fix: Filter the agent archive wrapper and default listing contact form settings for users who cannot post unfiltered HTML, and only accept IDX Broker widget URLs in the IDX Widget.
+* Fix: Verify a security nonce when reordering listing taxonomies, and validate the property type, saved link, city list, and agent IDs sent to the IDX Broker API.
+* Update: Listing pages no longer load jQuery Validation, which no plugin template used. Custom theme templates that relied on it for an #inquiry-form will no longer get client-side validation from the plugin.
+* Fix: Advanced fields imported from IDX Broker no longer disappear after a listing is saved (regression in 3.3.2).
+* Fix: Restrict the HTML allowed in lead notes shown in the Leads screen.
+* Fix: Remove unused admin scripts that could be triggered from post content, and only load the Contact Form 7 tooltip script on its settings screen.
+* Fix: Stop exposing rich-text listing fields and coordinates to raw writes through the Jetpack JSON API.
+* Fix: Validate the MLS ID in city link counts and the omnibar agent ID, verify a nonce on Gravity Forms lead settings, and reject out-of-range map coordinates.
+* Update: Plugin scripts now use the plugin version for cache busting.
+* Fix: Listing video and map embeds are limited to https iframes from YouTube, Vimeo, Google Maps, and Matterport (filterable), and are kept when agents save a listing.
+* Fix: Filter HTML in listing and agent content imported from IDX Broker.
+* Fix: Only accept http(s) IDX results URLs for the omnibar search.
+* Fix: Show the Contact Form 7 lead settings help text as plain text.
+* Fix: The listing inquiry form and the IDX page link shortcode only use published content.
+* Fix: Verify TLS certificates on all requests to the IDX Broker API by default.
+* Update: Add a "Verify IDX Broker Secure Connection" setting under IMPress > General Settings. Turning it off shows a warning and requires confirmation.
 
 ### 3.3.2 ###
 * Fix: Sanitize and escape shortcode attributes and post meta to prevent stored XSS (CVE-2026-54869).
@@ -591,6 +623,9 @@ For users with IMPress 3.0+ who have legacy versions of IMPress Listings and/or 
 * Cleaned up various CSS issues and removed excess button options from spec.
 
 ## Upgrade Notice ##
+
+### 3.3.3 ###
+3.3.3 is a security release. Omnibar search suggestions are now always displayed as plain text, so custom omnibar fields that were added by hand with HTML markup will show that markup as text. Remove any HTML from custom omnibar fields after updating.
 
 ### 1.3.0 ###
 Version 1.2.2 and higher drop support for PHP 5.2 as it is deprecated and no longer receives security updates. Before updating, please contact your host to upgrade to the latest stable version of PHP (we recommend a minimum of 5.5 for security reasons): http://php.net/supported-versions.php

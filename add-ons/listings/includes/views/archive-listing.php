@@ -116,7 +116,7 @@ get_header(); ?>
 					$object = get_queried_object();
 
 					if ( !isset($object->label) ) {
-						$title = '<h1 class="archive-title">' . $object->name . '</h1>';
+						$title = '<h1 class="archive-title">' . esc_html( $object->name ) . '</h1>';
 					} else {
 						$title = '<h1 class="archive-title">' . get_bloginfo('name') . ' Listings</h1>';
 					}

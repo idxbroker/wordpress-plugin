@@ -76,7 +76,18 @@ class Idx_Middleware_Widget extends \WP_Widget {
 	public function update( $new_instance, $old_instance ) {
 		$instance           = array();
 		$instance['title']  = strip_tags( $new_instance['title'] );
-		$instance['widget'] = esc_url_raw( $new_instance['widget'] );
+		$instance['widget'] = isset( $old_instance['widget'] ) ? $old_instance['widget'] : '';
+
+		// Only accept a script URL from this account's IDX Broker widget list.
+		$widgets = $this->idx_api->idx_api_get_widgetsrc();
+		if ( is_array( $widgets ) && isset( $new_instance['widget'] ) ) {
+			foreach ( $widgets as $widget ) {
+				if ( ! empty( $widget->url ) && $widget->url === $new_instance['widget'] ) {
+					$instance['widget'] = esc_url_raw( $widget->url );
+					break;
+				}
+			}
+		}
 
 		return $instance;
 	}
@@ -132,7 +143,7 @@ class Idx_Middleware_Widget extends \WP_Widget {
 		}
 
 		foreach ( $widgets as $widget ) {
-			echo '<option ', selected( $instance['widget'], $widget->url, 0 ), ' value="', $widget->url, '">', $widget->name, '</option>';
+			echo '<option ', selected( $instance['widget'], $widget->url, 0 ), ' value="', esc_attr( $widget->url ), '">', esc_html( $widget->name ), '</option>';
 		}
 	}
 

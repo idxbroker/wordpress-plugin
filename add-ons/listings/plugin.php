@@ -38,11 +38,11 @@ function wp_listings_init() {
 	add_action( 'wp_enqueue_scripts', 'add_wp_listings_scripts' );
 	/** Registers and enqueues scripts for single listings */
 	function add_wp_listings_scripts() {
-		wp_register_script( 'wp-listings-single', IMPRESS_IDX_URL . 'assets/js/single-listing.min.js', [ 'jquery', 'jquery-ui-tabs', 'jquery-validate' ], '1.0', false ); // enqueued only on single listings.
+		wp_register_script( 'wp-listings-single', IMPRESS_IDX_URL . 'assets/js/single-listing.min.js', [ 'jquery', 'jquery-ui-tabs' ], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, false ); // enqueued only on single listings.
 		wp_add_inline_script( 'wp-listings-single', 'var ajaxurl = "' . admin_url( 'admin-ajax.php' ) . '"' );
 		wp_register_script( 'jquery-validate', IMPRESS_IDX_URL . 'assets/js/jquery.validate.min.js', [ 'jquery' ], '1.0', true ); // enqueued only on single listings.
 		wp_register_script( 'fitvids', IMPRESS_IDX_URL . 'assets/js/jquery.fitvids.min.js', [ 'jquery' ], '1.0', true ); // enqueued only on single listings.
-		wp_register_script( 'smoothscroll', IMPRESS_IDX_URL . 'assets/js/smoothscroll-1.4.13.min.js', [ 'jquery' ], '1.0', true );
+		wp_register_script( 'smoothscroll', IMPRESS_IDX_URL . 'assets/js/smoothscroll-1.4.13.min.js', [ 'jquery' ], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, true );
 		wp_register_script( 'bootstrap', IMPRESS_IDX_URL . 'assets/js/bootstrap-5.1.3.min.js', [ 'jquery' ], '5.1.3', true );
 		wp_enqueue_script( 'jquery' );
 		wp_enqueue_script( 'jquery-ui-tabs' );
@@ -146,7 +146,7 @@ function wp_listings_init() {
 		$nonce_action = 'wp_listings_admin_notice';
 
 		wp_enqueue_style( 'wp-listings-admin-notice', IMPRESS_IDX_URL . 'assets/css/wp-listings-admin-notice.min.css', [], '1.0.0' );
-		wp_enqueue_script( 'wp-listings-admin', IMPRESS_IDX_URL . 'assets/js/listings-admin.min.js', [ 'media-views' ], '1.0.0', false );
+		wp_enqueue_script( 'wp-listings-admin', IMPRESS_IDX_URL . 'assets/js/listings-admin.min.js', [ 'media-views' ], \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION, false );
 		wp_localize_script(
 			'wp-listings-admin',
 			'wp_listings_adminL10n',

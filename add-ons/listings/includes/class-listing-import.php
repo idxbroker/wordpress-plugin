@@ -354,7 +354,7 @@ class WPL_Idx_Listing {
 				if ( 'totalCount' === $image_data ) {
 					continue;
 				}
-				$img_markup = sprintf( '<img src="%s" alt="%s" />', $img['url'], ( isset( $idx_featured_listing_data['address'] ) ? $idx_featured_listing_data['address'] : $idx_featured_listing_data['listingID'] ) );
+				$img_markup = sprintf( '<img src="%s" alt="%s" />', esc_url( $img['url'] ), esc_attr( isset( $idx_featured_listing_data['address'] ) ? $idx_featured_listing_data['address'] : $idx_featured_listing_data['listingID'] ) );
 				$imgs      .= apply_filters( 'wp_listings_imported_image_markup', $img_markup, $img, $idx_featured_listing_data );
 			}
 			update_post_meta( $id, '_listing_gallery', apply_filters( 'wp_listings_imported_gallery', $imgs ) );
@@ -528,7 +528,7 @@ class WPL_Idx_Listing {
 			// Set attachment data.
 			$attachment = array(
 				'post_mime_type' => $wp_filetype['type'],
-				'post_title'     => $idx_featured_listing_data['listingID'] . ( isset( $idx_featured_listing_data['address'] ) ? ' - ' . $idx_featured_listing_data['address'] : '' ),
+				'post_title'     => sanitize_text_field( $idx_featured_listing_data['listingID'] . ( isset( $idx_featured_listing_data['address'] ) ? ' - ' . $idx_featured_listing_data['address'] : '' ) ),
 				'post_content'   => '',
 				'post_status'    => 'inherit',
 			);

@@ -63,6 +63,9 @@ class Settings_General extends \IDX\Admin\Rest_Controller {
 					'optOut'          => [
 						'type' => 'boolean',
 					],
+					'verifySSL'       => [
+						'type' => 'boolean',
+					],
 				],
 			]
 		);
@@ -92,6 +95,7 @@ class Settings_General extends \IDX\Admin\Rest_Controller {
 				'updateFrequency' => get_option( 'idx_cron_schedule', '' ),
 				'wrapperName'     => get_option( 'idx_broker_dynamic_wrapper_page_name', '' ),
 				'optOut'          => boolval( get_option( 'impress_data_optout', 0 ) ),
+				'verifySSL'       => boolval( get_option( 'idx_broker_verify_ssl', 1 ) ),
 			]
 		);
 	}
@@ -135,6 +139,11 @@ class Settings_General extends \IDX\Admin\Rest_Controller {
 
 		if ( isset( $payload['optOut'] ) ) {
 			update_option( 'impress_data_optout', (int) filter_var( $payload['optOut'], FILTER_VALIDATE_BOOLEAN ) );
+		}
+
+		// Certificate checks for IDX Broker API requests. On by default; the settings screen warns before turning them off.
+		if ( isset( $payload['verifySSL'] ) ) {
+			update_option( 'idx_broker_verify_ssl', (int) filter_var( $payload['verifySSL'], FILTER_VALIDATE_BOOLEAN ) );
 		}
 		return new \WP_REST_Response( null, 204 );
 	}

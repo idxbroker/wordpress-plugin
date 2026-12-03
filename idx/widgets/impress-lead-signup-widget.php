@@ -282,7 +282,8 @@ class Impress_Lead_Signup_Widget extends \WP_Widget {
 		}
 		foreach ( $links as $link ) {
 			if ( preg_match( '/userlogin/i', $link->url ) ) {
-				return $link->url;
+				// Used for a JS redirect and wp_redirect(), so only allow http(s) URLs.
+				return esc_url_raw( $link->url, array( 'http', 'https' ) );
 			}
 		}
 	}

@@ -186,7 +186,7 @@ class Search_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => http_build_query( $data ),
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -257,7 +257,7 @@ class Search_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => http_build_query( $data ),
 			);
 			$response = wp_remote_request( $api_url, $args );
@@ -298,7 +298,7 @@ class Search_Management {
 					'accesskey'    => get_option( 'idx_broker_apikey' ),
 					'outputtype'   => 'json',
 				),
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'body'      => null,
 			);
 			$response = wp_remote_request( $api_url, $args );

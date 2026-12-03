@@ -18,7 +18,6 @@ function enqueue_single_listing_scripts() {
 	wp_enqueue_style( 'wp-listings-single' );
 	wp_enqueue_style( 'font-awesome-5.8.2' );
 	// Template Scripts.
-	wp_enqueue_script( 'jquery-validate' );
 	wp_enqueue_script( 'fitvids' );
 	wp_enqueue_script( 'wp-listings-single' );
 	wp_enqueue_script( 'impb-default-template-script', IMPRESS_IDX_URL . 'assets/js/listing-templates/single-listing-default.min.js', [], '1.0', false );
@@ -226,13 +225,13 @@ function single_listing_post_content() {
 					<div class="additional-features">
 						<h4>Additional Features</h4>
 						<h6 class="label"><?php esc_html_e( 'Home Summary', 'wp-listings' ); ?></h6>
-						<p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_home_sum', true ) ); ?></p>
+						<p class="value"><?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_home_sum' ) ); ?></p>
 						<h6 class="label"><?php esc_html_e( 'Kitchen Summary', 'wp-listings' ); ?></h6>
-						<p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_kitchen_sum', true ) ); ?></p>
+						<p class="value"><?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_kitchen_sum' ) ); ?></p>
 						<h6 class="label"><?php esc_html_e( 'Living Room', 'wp-listings' ); ?></h6>
-						<p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_living_room', true ) ); ?></p>
+						<p class="value"><?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_living_room' ) ); ?></p>
 						<h6 class="label"><?php esc_html_e( 'Master Suite', 'wp-listings' ); ?></h6>
-						<p class="value"><?php echo do_shortcode( get_post_meta( $post->ID, '_listing_master_suite', true ) ); ?></p>
+						<p class="value"><?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_master_suite' ) ); ?></p>
 					</div><!-- .additional-features -->
 					<?php
 				}
@@ -242,14 +241,14 @@ function single_listing_post_content() {
 
 			<?php if ( ! empty( get_post_meta( $post->ID, '_listing_gallery', true ) ) ) { ?>
 			<div id="listing-gallery">
-				<?php echo do_shortcode( get_post_meta( $post->ID, '_listing_gallery', true ) ); ?>
+				<?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_gallery' ) ); ?>
 			</div><!-- #listing-gallery -->
 			<?php } ?>
 
 			<?php if ( ! empty( get_post_meta( $post->ID, '_listing_video', true ) ) ) { ?>
 			<div id="listing-video">
 				<div class="iframe-wrap">
-				<?php echo do_shortcode( get_post_meta( $post->ID, '_listing_video', true ) ); ?>
+				<?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_video' ) ); ?>
 				</div>
 			</div><!-- #listing-video -->
 			<?php } ?>
@@ -257,7 +256,7 @@ function single_listing_post_content() {
 			<?php if ( ! empty( get_post_meta( $post->ID, '_listing_school_neighborhood', true ) ) ) { ?>
 			<div id="listing-school-neighborhood">
 				<p>
-				<?php echo do_shortcode( get_post_meta( $post->ID, '_listing_school_neighborhood', true ) ); ?>
+				<?php echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_school_neighborhood' ) ); ?>
 				</p>
 			</div><!-- #listing-school-neighborhood -->
 			<?php } ?>
@@ -267,9 +266,9 @@ function single_listing_post_content() {
 		<?php
 		if ( get_post_meta( $post->ID, '_listing_map', true ) != '' ) {
 			echo '<div id="listing-map"><h3>Location Map</h3>';
-			echo do_shortcode( get_post_meta( $post->ID, '_listing_map', true ) );
+			echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_map' ) );
 			echo '</div><!-- .listing-map -->';
-		} elseif ( ! empty( $options['wp_listings_gmaps_api_key'] ) && get_post_meta( $post->ID, '_listing_latitude', true ) && get_post_meta( $post->ID, '_listing_longitude', true ) && get_post_meta( $post->ID, '_listing_automap', true ) === 'y' ) {
+		} elseif ( ! empty( $options['wp_listings_gmaps_api_key'] ) && null !== wp_listings_get_coordinate( $post->ID, '_listing_latitude' ) && null !== wp_listings_get_coordinate( $post->ID, '_listing_longitude' ) && get_post_meta( $post->ID, '_listing_automap', true ) === 'y' ) {
 
 			$map_info_content = sprintf( '<p style="font-size: 14px; margin-bottom: 0;">%s<br />%s %s, %s</p>', esc_html( get_post_meta( $post->ID, '_listing_address', true ) ), esc_html( get_post_meta( $post->ID, '_listing_city', true ) ), esc_html( get_post_meta( $post->ID, '_listing_state', true ) ), esc_html( get_post_meta( $post->ID, '_listing_zip', true ) ) );
 
@@ -279,7 +278,7 @@ function single_listing_post_content() {
 			<script>
 				function initialize() {
 					var mapCanvas = document.getElementById(\'map-canvas\');
-					var myLatLng = new google.maps.LatLng(' . esc_js( get_post_meta( $post->ID, '_listing_latitude', true ) ) . ', ' . esc_js( get_post_meta( $post->ID, '_listing_longitude', true ) ) . ')
+					var myLatLng = new google.maps.LatLng(' . wp_json_encode( wp_listings_get_coordinate( $post->ID, '_listing_latitude' ) ) . ', ' . wp_json_encode( wp_listings_get_coordinate( $post->ID, '_listing_longitude' ) ) . ')
 					var mapOptions = {
 						center: myLatLng,
 						zoom: 14,
@@ -333,7 +332,7 @@ function single_listing_post_content() {
 			<?php
 
 			if ( get_post_meta( $post->ID, '_listing_contact_form', true ) != '' ) {
-				echo do_shortcode( get_post_meta( $post->ID, '_listing_contact_form', true ) );
+				echo do_shortcode( wp_listings_get_rich_meta( $post, '_listing_contact_form' ) );
 			} elseif ( ! empty( $options['wp_listings_default_form'] ) ) {
 				echo do_shortcode( $options['wp_listings_default_form'] );
 			} else {

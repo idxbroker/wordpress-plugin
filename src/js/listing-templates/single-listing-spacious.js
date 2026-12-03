@@ -1,5 +1,6 @@
 jQuery(document).ready(function() {
-	jQuery( ".navigation a" ).smoothScroll();
+	// Ignore smooth-scroll options embedded in link markup (data-ss-opts).
+	jQuery( ".navigation a" ).removeAttr( "data-ss-opts" ).smoothScroll();
 	jQuery( ".iframe-wrap" ).fitVids();
 });
 

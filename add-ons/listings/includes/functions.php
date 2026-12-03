@@ -107,6 +107,159 @@ function wp_listings_get_city($post_id = null) {
 	return $city;
 }
 /**
+ * Returns a listing map coordinate as a float.
+ *
+ * Coordinates are printed into inline JavaScript, so anything that is not a
+ * plain number is rejected rather than escaped.
+ *
+ * @param int    $post_id  Listing post ID.
+ * @param string $meta_key Either '_listing_latitude' or '_listing_longitude'.
+ * @return float|null The coordinate, or null when it is missing or not numeric.
+ */
+function wp_listings_get_coordinate( $post_id, $meta_key ) {
+	$value = trim( (string) get_post_meta( $post_id, $meta_key, true ) );
+	$limit = '_listing_latitude' === $meta_key ? 90 : 180;
+
+	return wp_listings_is_valid_coordinate( $value, $limit ) ? (float) $value : null;
+}
+/**
+ * Sanitizes a submitted map coordinate before it is stored.
+ *
+ * @param mixed $value Submitted latitude or longitude.
+ * @param int   $limit 90 for latitude, 180 for longitude.
+ * @return string The trimmed value when it is a valid coordinate, otherwise an empty string.
+ */
+function wp_listings_sanitize_coordinate( $value, $limit = 180 ) {
+	$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+
+	return wp_listings_is_valid_coordinate( $value, $limit ) ? $value : '';
+}
+/**
+ * Checks that a value is a finite number within +/- $limit degrees.
+ *
+ * @param string $value Coordinate as text.
+ * @param int    $limit 90 for latitude, 180 for longitude.
+ * @return bool
+ */
+function wp_listings_is_valid_coordinate( $value, $limit ) {
+	if ( ! is_numeric( $value ) ) {
+		return false;
+	}
+	$number = (float) $value;
+
+	return is_finite( $number ) && abs( $number ) <= $limit;
+}
+/**
+ * Returns a rich-text listing field that is safe to print.
+ *
+ * Rich-text fields (gallery, video, map, contact form, room summaries) are
+ * printed as HTML. Content written by an author who may not post unfiltered
+ * HTML is filtered on output, so values stored before they were sanitized on
+ * save, or written through another path, cannot run script. Video and map
+ * embeds from known hosts are kept (see wp_listings_sanitize_rich_html()).
+ *
+ * @param WP_Post $post     Listing post.
+ * @param string  $meta_key Rich-text meta key, e.g. '_listing_gallery'.
+ * @return string Meta value, filtered when the author lacks unfiltered_html.
+ */
+function wp_listings_get_rich_meta( $post, $meta_key ) {
+	$value = (string) get_post_meta( $post->ID, $meta_key, true );
+
+	if ( '' === $value || user_can( (int) $post->post_author, 'unfiltered_html' ) ) {
+		return $value;
+	}
+
+	return wp_listings_sanitize_rich_html( $value );
+}
+/**
+ * Sanitizes rich-text listing HTML for users who cannot post unfiltered HTML.
+ *
+ * Allows post content plus embed iframes. Each iframe is rebuilt from its
+ * parsed attributes and kept only when its src is https on an allowed embed
+ * host; everything else about it, including inner content, is dropped.
+ *
+ * @param string $value Raw HTML.
+ * @return string Sanitized HTML.
+ */
+function wp_listings_sanitize_rich_html( $value ) {
+	$value = wp_kses( (string) $value, wp_listings_rich_meta_allowed_html() );
+
+	return preg_replace_callback(
+		'#<iframe\b([^>]*)>(?:.*?</iframe>)?#is',
+		'wp_listings_rebuild_embed_iframe',
+		$value
+	);
+}
+/**
+ * Rebuilds one iframe from its opening-tag attributes, or removes it.
+ *
+ * @param array $match preg match: [0] whole iframe, [1] opening-tag attributes.
+ * @return string Clean iframe markup, or an empty string.
+ */
+function wp_listings_rebuild_embed_iframe( $match ) {
+	$attributes = wp_kses_hair( $match[1], array( 'https' ) );
+	if ( empty( $attributes['src']['value'] ) ) {
+		return '';
+	}
+
+	$src    = $attributes['src']['value'];
+	$scheme = wp_parse_url( $src, PHP_URL_SCHEME );
+	$host   = wp_parse_url( $src, PHP_URL_HOST );
+	if ( 'https' !== strtolower( (string) $scheme ) || ! in_array( strtolower( (string) $host ), wp_listings_allowed_embed_hosts(), true ) ) {
+		return '';
+	}
+
+	$html = '<iframe src="' . esc_url( $src, array( 'https' ) ) . '"';
+	foreach ( array( 'width', 'height', 'title', 'frameborder', 'loading', 'referrerpolicy' ) as $name ) {
+		if ( isset( $attributes[ $name ]['value'] ) && '' !== $attributes[ $name ]['value'] ) {
+			$html .= ' ' . $name . '="' . esc_attr( $attributes[ $name ]['value'] ) . '"';
+		}
+	}
+	if ( isset( $attributes['allowfullscreen'] ) ) {
+		$html .= ' allowfullscreen';
+	}
+
+	return $html . '></iframe>';
+}
+/**
+ * Hosts that listing video and map embeds may load from.
+ *
+ * @return array Lowercase host names.
+ */
+function wp_listings_allowed_embed_hosts() {
+	$hosts = array(
+		'www.youtube.com',
+		'youtube.com',
+		'www.youtube-nocookie.com',
+		'player.vimeo.com',
+		'www.google.com',
+		'maps.google.com',
+		'my.matterport.com',
+	);
+
+	return array_map( 'strtolower', (array) apply_filters( 'wp_listings_allowed_embed_hosts', $hosts ) );
+}
+/**
+ * HTML allowed in rich-text listing fields: post content plus embed iframes.
+ *
+ * @return array Allowed tags and attributes for wp_kses().
+ */
+function wp_listings_rich_meta_allowed_html() {
+	$allowed           = wp_kses_allowed_html( 'post' );
+	$allowed['iframe'] = array(
+		'src'             => true,
+		'width'           => true,
+		'height'          => true,
+		'title'           => true,
+		'frameborder'     => true,
+		'allowfullscreen' => true,
+		'loading'         => true,
+		'referrerpolicy'  => true,
+	);
+
+	return $allowed;
+}
+/**
  * Controls output of address
  */
 function wp_listings_get_address($post_id = null) {

@@ -52,14 +52,14 @@ function archive_employee_loop() {
 		<div class="agent-details vcard">
 			<?php
 
-			printf( '<p><a class="fn" href="%s" itemprop="name">%s</a></p>', get_permalink(), get_the_title() );
+			printf( '<p><a class="fn" href="%s" itemprop="name">%s</a></p>', esc_url( get_permalink() ), esc_html( get_the_title() ) );
 
 			impa_employee_archive_details();
 			if ( function_exists( '_p2p_init' ) && function_exists( 'agentpress_listings_init' ) || function_exists( '_p2p_init' ) && function_exists( 'wp_listings_init' ) ) {
 
 				$has_listings = impa_has_listings( $post_id );
 				if (!empty( $has_listings)) {
-					echo '<p><a class="agent-listings-link" href="' . get_permalink() . '#agent-listings">View My Listings</a></p>';
+					echo '<p><a class="agent-listings-link" href="' . esc_url( get_permalink() . '#agent-listings' ) . '">View My Listings</a></p>';
 				}
 			}
 
@@ -113,7 +113,7 @@ if (function_exists( 'equity' )) {
 
 get_header();
 if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_start_wrapper']) {
-	echo $options['impress_agents_start_wrapper'];
+	echo wp_kses_post( $options['impress_agents_start_wrapper'] );
 } else {
 	echo '<div id="primary" class="content-area container inner">
 		<div id="content" class="site-content" role="main">';
@@ -152,7 +152,7 @@ if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_start
 	endif;
 
 	if ( $options['impress_agents_custom_wrapper'] && $options['impress_agents_end_wrapper']) {
-		echo $options['impress_agents_end_wrapper'];
+		echo wp_kses_post( $options['impress_agents_end_wrapper'] );
 	} else {
 		echo '</div><!-- #content -->
 		</div><!-- #primary -->';

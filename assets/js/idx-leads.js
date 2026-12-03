@@ -1,5 +1,15 @@
 jQuery(document).ready(function($) {
 
+	// Escape text before it is concatenated into row HTML.
+	function escapeHtml( value ) {
+		return String( value === undefined || value === null ? '' : value )
+			.replace( /&/g, '&amp;' )
+			.replace( /</g, '&lt;' )
+			.replace( />/g, '&gt;' )
+			.replace( /"/g, '&quot;' )
+			.replace( /'/g, '&#039;' );
+	}
+
 	// Initialize datatables
 
 	// Simple timestamp regex checker to determine if something is a timestamp 
@@ -313,7 +323,7 @@ jQuery(document).ready(function($) {
 			},
 			success: function( result ) {
 				if( $.isNumeric( result ) ) {
-					var note_row = '<tr class="note-row"><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric note"><div class="render-note">' + display_note + '</div></td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-note-' + result + '" class="delete-note" data-id="' + id + '" data-noteid="' + result + '" data-nonce="' + nonce + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-note-' + result + '">Delete Note</div></a></td></tr>';
+					var note_row = '<tr class="note-row"><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric note"><div class="render-note">' + escapeHtml( display_note ) + '</div></td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-note-' + escapeHtml( result ) + '" class="delete-note" data-id="' + escapeHtml( id ) + '" data-noteid="' + escapeHtml( result ) + '" data-nonce="' + escapeHtml( nonce ) + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-note-' + escapeHtml( result ) + '">Delete Note</div></a></td></tr>';
 
 					$('.mdl-data-table.lead-notes tbody').prepend( note_row );
 					$('.mdl-spinner').removeClass('is-active');
@@ -374,7 +384,7 @@ jQuery(document).ready(function($) {
 			},
 			success: function( result ) {
 				if( result == 'success' ) {
-					var note_row = '<tr class="note-row note-id' + noteid + '"><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric note"><div class="render-note+' + noteid + '">' + display_note + '</div></td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-note-' + noteid + '" class="delete-note" data-id="' + id + '" data-noteid="' + noteid + '" data-nonce="' + nonce + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-note-' + noteid + '">Delete Note</div></a></td></tr>';
+					var note_row = '<tr class="note-row note-id' + escapeHtml( noteid ) + '"><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric note"><div class="render-note+' + escapeHtml( noteid ) + '">' + escapeHtml( display_note ) + '</div></td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-note-' + escapeHtml( noteid ) + '" class="delete-note" data-id="' + escapeHtml( id ) + '" data-noteid="' + escapeHtml( noteid ) + '" data-nonce="' + escapeHtml( nonce ) + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-note-' + escapeHtml( noteid ) + '">Delete Note</div></a></td></tr>';
 					$('tr.note-id-' + noteid).remove();
 					$('.mdl-data-table.lead-notes tbody').prepend( note_row );
 					$('.mdl-spinner').removeClass('is-active');
@@ -445,7 +455,7 @@ jQuery(document).ready(function($) {
 			},
 			success: function( result ) {
 				if( $.isNumeric( result ) ) {
-					var property_row = '<tr class="property-row"><td class="mdl-data-table__cell--non-numeric property"><a href="' + detailsurl + '/' + id + '/' + result + '">' + property_name + '<div class="mdl-tooltip" data-mdl-for="view-property-' + result + '">View Property</div></a></td><td class="mdl-data-table__cell--non-numeric">' + update_nice + '</td><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-property-' + result + '" class="delete-property" data-id="' + id + '" data-listingid="' + result + '" data-nonce="' + nonce + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-property-' + result + '">Delete Note</div></a><a href="https://middleware.idxbroker.com/mgmt/addeditsavedprop.php?id=' + id + '&spid=' + result + '" id="edit-mw-' + result + '" target="_blank"><i class="material-icons md-18">exit_to_app</i><div class="mdl-tooltip" data-mdl-for="edit-mw-' + result + '">Edit Property in Middleware</div></a></td></tr>';
+					var property_row = '<tr class="property-row"><td class="mdl-data-table__cell--non-numeric property"><a href="' + escapeHtml( detailsurl ) + '/' + escapeHtml( id ) + '/' + escapeHtml( result ) + '">' + escapeHtml( property_name ) + '<div class="mdl-tooltip" data-mdl-for="view-property-' + escapeHtml( result ) + '">View Property</div></a></td><td class="mdl-data-table__cell--non-numeric">' + escapeHtml( update_nice ) + '</td><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-property-' + escapeHtml( result ) + '" class="delete-property" data-id="' + escapeHtml( id ) + '" data-listingid="' + escapeHtml( result ) + '" data-nonce="' + escapeHtml( nonce ) + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-property-' + escapeHtml( result ) + '">Delete Note</div></a><a href="https://middleware.idxbroker.com/mgmt/addeditsavedprop.php?id=' + escapeHtml( id ) + '&spid=' + escapeHtml( result ) + '" id="edit-mw-' + escapeHtml( result ) + '" target="_blank"><i class="material-icons md-18">exit_to_app</i><div class="mdl-tooltip" data-mdl-for="edit-mw-' + escapeHtml( result ) + '">Edit Property in Middleware</div></a></td></tr>';
 
 					$('.mdl-data-table.lead-properties tbody').prepend( property_row );
 					$('.mdl-spinner').removeClass('is-active');
@@ -544,7 +554,7 @@ jQuery(document).ready(function($) {
 			},
 			success: function( result ) {
 				if( result == 'success' ) {
-					var property_row = '<tr class="property-row property-id' + spid + '"><td class="mdl-data-table__cell--non-numeric"><a href="' + detailsurl + '/' + idxid + '/' + listingid + '">' + name + '</a></td><td class="mdl-data-table__cell--non-numeric property">' + update_nice +'</td><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-property-' + spid + '" class="delete-property" data-id="' + id + '" data-spid="' + spid + '" data-nonce="' + nonce + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-property-' + spid + '">Delete Property</div></a><a href="https://middleware.idxbroker.com/mgmt/addeditsavedprop.php?id=' + id + '&spid=' + spid + '" id="edit-mw-' + spid + '" target="_blank"><i class="material-icons md-18">exit_to_app</i><div class="mdl-tooltip" data-mdl-for="edit-mw-' + spid + '">Edit Property in Middleware</div></a></td></tr>';
+					var property_row = '<tr class="property-row property-id' + escapeHtml( spid ) + '"><td class="mdl-data-table__cell--non-numeric"><a href="' + escapeHtml( detailsurl ) + '/' + escapeHtml( idxid ) + '/' + escapeHtml( listingid ) + '">' + escapeHtml( name ) + '</a></td><td class="mdl-data-table__cell--non-numeric property">' + escapeHtml( update_nice ) + '</td><td class="mdl-data-table__cell--non-numeric">Just Now</td><td class="mdl-data-table__cell--non-numeric"><a href="#" id="delete-property-' + escapeHtml( spid ) + '" class="delete-property" data-id="' + escapeHtml( id ) + '" data-spid="' + escapeHtml( spid ) + '" data-nonce="' + escapeHtml( nonce ) + '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-property-' + escapeHtml( spid ) + '">Delete Property</div></a><a href="https://middleware.idxbroker.com/mgmt/addeditsavedprop.php?id=' + escapeHtml( id ) + '&spid=' + escapeHtml( spid ) + '" id="edit-mw-' + escapeHtml( spid ) + '" target="_blank"><i class="material-icons md-18">exit_to_app</i><div class="mdl-tooltip" data-mdl-for="edit-mw-' + escapeHtml( spid ) + '">Edit Property in Middleware</div></a></td></tr>';
 					$('tr.property-id-' + spid).remove();
 					$('.mdl-data-table.lead-properties tbody').prepend( property_row );
 					$('.mdl-spinner').removeClass('is-active');

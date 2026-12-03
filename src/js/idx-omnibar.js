@@ -176,7 +176,30 @@ var idxOmnibar = function(jsonData){
 
 	// Initialize Autocomplete of CCZs for each omnibar allowing multiple per page
 	forEach(document.querySelectorAll('.idx-omnibar-input'), function (index, value) {
-		var a = new Awesomplete(value,{autoFirst: true});
+		var a = new Awesomplete(value, {
+			autoFirst: true,
+			// Build each suggestion from text nodes so location names are never parsed as HTML.
+			item: function (text, input) {
+				var li = document.createElement('li');
+				var query = input.trim();
+				var start = 0;
+				var pattern, match, mark;
+				text = String(text);
+				li.setAttribute('aria-selected', 'false');
+				if (query) {
+					pattern = new RegExp(query.replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&'), 'gi');
+					while ((match = pattern.exec(text)) !== null) {
+						li.appendChild(document.createTextNode(text.slice(start, match.index)));
+						mark = document.createElement('mark');
+						mark.textContent = match[0];
+						li.appendChild(mark);
+						start = match.index + match[0].length;
+					}
+				}
+				li.appendChild(document.createTextNode(text.slice(start)));
+				return li;
+			}
+		});
 		a.list = removeDuplicates(buildLocationList(jsonData));
 
 		// Add event listener for address autocomplete
@@ -189,8 +212,13 @@ var idxOmnibar = function(jsonData){
 	var foundResult = false;
 
 	var goToResultsPage = function (input, url, additionalQuery, listingID){
+		// agentHeaderID is only localized on multisite. Ignore anything that isn't a plain value,
+		// such as an element that page content named "agentHeaderID".
 		if(typeof agentHeaderID !== 'undefined') {
-			additionalQuery = additionalQuery + '&agentHeaderID=' + agentHeaderID;
+			var agentId = Array.isArray(agentHeaderID) ? agentHeaderID[0] : agentHeaderID;
+			if(typeof agentId === 'string' || typeof agentId === 'number') {
+				additionalQuery = additionalQuery + '&agentHeaderID=' + encodeURIComponent(agentId);
+			}
 		}
 		if(listingID !== undefined){
 			return window.location = url + additionalQuery;

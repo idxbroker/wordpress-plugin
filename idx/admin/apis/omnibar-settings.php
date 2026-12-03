@@ -203,6 +203,18 @@ class Omnibar_Settings extends \IDX\Admin\Rest_Controller {
 					'label' => 'name',
 				]
 			);
+			// Custom field names and labels end up in locationlist.js and the omnibar suggestions, so store them as plain text.
+			$custom_fields_selected = array_map(
+				function( $field ) {
+					return array_map(
+						function( $value ) {
+							return is_string( $value ) ? sanitize_text_field( $value ) : $value;
+						},
+						(array) $field
+					);
+				},
+				(array) $custom_fields_selected
+			);
 			update_option( 'idx_omnibar_custom_fields', $custom_fields_selected, false );
 		}
 		if ( isset( $payload['defaultSortOrderSelected'] ) ) {

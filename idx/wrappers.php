@@ -361,8 +361,13 @@ class Wrappers {
 			return $post_id;
 		}
 
+		// Only the wrapper editor shows this meta box, and the user must be able to edit this post.
+		if ( 'idx-wrapper' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return $post_id;
+		}
+
 		// Validate and process request.
-		if ( isset( $_POST['idx-wrapper-page-nonce'], $_POST['idx-wrapper-page'] ) || wp_verify_nonce( sanitize_key( $_POST['idx-wrapper-page-nonce'] ), 'idx-wrapper-page' ) ) {
+		if ( isset( $_POST['idx-wrapper-page-nonce'], $_POST['idx-wrapper-page'] ) && wp_verify_nonce( sanitize_key( $_POST['idx-wrapper-page-nonce'] ), 'idx-wrapper-page' ) ) {
 			// meta_value is the IDX Broker page ID (or 'none' or 'global') that should have its wrapper updated
 			$meta_value = sanitize_text_field( wp_unslash( $_POST['idx-wrapper-page'] ) );
 			// If 'none' was selected on the post, don't update anything

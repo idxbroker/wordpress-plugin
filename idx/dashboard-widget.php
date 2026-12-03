@@ -351,9 +351,9 @@ class Dashboard_Widget {
 
 		// prepare listings for display.
 		foreach ( $listings_array as $listing ) {
-			$listings .= '<a href="' . $listing['fullDetailsURL'] . '" target="_blank">';
-			$listings .= '<li><p class="listing-address">' . $listing['address'] . '</p>';
-			$listings .= '<p class="listing-views">' . $listing['viewCount'] . ' Views</p><i class="fas fa-external-link-alt"></i></li></a>';
+			$listings .= '<a href="' . esc_url( $listing['fullDetailsURL'] ) . '" target="_blank">';
+			$listings .= '<li><p class="listing-address">' . esc_html( $listing['address'] ) . '</p>';
+			$listings .= '<p class="listing-views">' . absint( $listing['viewCount'] ) . ' Views</p><i class="fas fa-external-link-alt"></i></li></a>';
 		}
 
 		return $listings;

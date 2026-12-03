@@ -211,8 +211,14 @@ class Single_Listing_Template {
 
 		/** OK, we're authenticated: we need to find and save the data */
 
+		/** Only accept "Default" (empty) or a template from the list the dropdown offers */
+		$template = isset( $_POST['_wp_post_template'] ) ? wp_unslash( $_POST['_wp_post_template'] ) : '';
+		if ( ! is_string( $template ) || ( '' !== $template && ! array_key_exists( $template, $this->get_listing_templates() ) ) ) {
+			return $post->ID;
+		}
+
 		/** Put the data into an array to make it easier to loop though and save */
-		$mydata['_wp_post_template'] = $_POST['_wp_post_template'];
+		$mydata['_wp_post_template'] = $template;
 
 		/** Add values of $mydata as custom fields */
 		foreach ( $mydata as $key => $value ) {
@@ -281,6 +287,11 @@ function listing_inquiry_request() {
 
 	$post = get_post( $form_data['inquiryPostID'] );
 
+	// Only published listings can be inquired about, so draft or private titles never reach emails or IDX notes.
+	if ( ! $post || 'listing' !== $post->post_type || 'publish' !== $post->post_status ) {
+		wp_send_json( 'No ID Provided' );
+	}
+
 	foreach ( $leads as $lead ) {
 		if ( strcasecmp( $lead->email, $form_data['inquiryEmail'] ) == 0 ) {
 			$lead_id = $lead->id;
@@ -326,7 +337,7 @@ function listing_inquiry_request() {
 			'accesskey'    => get_option( 'idx_broker_apikey' ),
 			'outputtype'   => 'json',
 		],
-		'sslverify' => false,
+		'sslverify' => \IDX\Idx_Api::ssl_verify(),
 		'body'      => http_build_query( $note ),
 	];
 

@@ -215,7 +215,7 @@ class Idx_Api {
 		$params = array_merge(
 			array(
 				'timeout'   => 120,
-				'sslverify' => false,
+				'sslverify' => \IDX\Idx_Api::ssl_verify(),
 				'headers'   => $headers,
 			),
 			$params
@@ -544,6 +544,19 @@ class Idx_Api {
 	private function clear_global_auth_failure_state( $main_site_cache ) {
 		self::purge_auth_state_options_static( $main_site_cache );
 		self::purge_auth_notice_dismissal_static( $main_site_cache );
+	}
+
+	/**
+	 * Whether requests to IDX Broker should verify the server's TLS certificate.
+	 *
+	 * On by default. Admins can turn it off under IMPress > General Settings
+	 * (option `idx_broker_verify_ssl`), and code can override it with the
+	 * `impress_idx_sslverify` filter.
+	 *
+	 * @return bool
+	 */
+	public static function ssl_verify() {
+		return (bool) apply_filters( 'impress_idx_sslverify', (bool) get_option( 'idx_broker_verify_ssl', 1 ) );
 	}
 
 	/**
@@ -886,7 +899,11 @@ class Idx_Api {
 
 		foreach ( $links as $link ) {
 			if ( $link->systemresults ) {
-				$results_url = $link->url;
+				// The omnibar navigates to this URL, so only accept http(s).
+				$url = esc_url_raw( (string) $link->url, array( 'http', 'https' ) );
+				if ( '' !== $url ) {
+					$results_url = $url;
+				}
 			}
 		}
 
@@ -1114,7 +1131,7 @@ class Idx_Api {
 	 */
 	public function saved_link_properties( $saved_link_id ) {
 
-		$saved_link_properties = $this->idx_api( 'savedlinks/' . $saved_link_id . '/results?disclaimers=true', IDX_API_DEFAULT_VERSION, 'clients', array(), 7200, 'GET', true );
+		$saved_link_properties = $this->idx_api( 'savedlinks/' . rawurlencode( $saved_link_id ) . '/results?disclaimers=true', IDX_API_DEFAULT_VERSION, 'clients', array(), 7200, 'GET', true );
 
 		return $saved_link_properties;
 	}
@@ -1158,6 +1175,11 @@ class Idx_Api {
 
 		if ( 'supplementalall' === $type ) {
 			return $this->get_client_supplementals( '' );
+		}
+
+		// The type becomes part of the API path, so only allow the endpoints the plugin uses.
+		if ( ! in_array( $type, array( 'featured', 'soldpending', 'offmarket' ), true ) ) {
+			return [];
 		}
 
 		$properties        = [];
@@ -1264,7 +1286,7 @@ class Idx_Api {
 	 */
 	public function city_list( $list_id ) {
 
-		$city_list = $this->idx_api( 'cities/' . $list_id, IDX_API_DEFAULT_VERSION, 'clients' );
+		$city_list = $this->idx_api( 'cities/' . rawurlencode( $list_id ), IDX_API_DEFAULT_VERSION, 'clients' );
 
 		return $city_list;
 	}

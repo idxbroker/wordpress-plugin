@@ -213,7 +213,7 @@ class IMPress_Agents_Import {
 				// Set attachment data.
 				$attachment = [
 					'post_mime_type' => $wp_filetype['type'],
-					'post_title'     => $idx_agent_data['agentDisplayName'] . ' - ' . $idx_agent_data['agentID'],
+					'post_title'     => sanitize_text_field( $idx_agent_data['agentDisplayName'] . ' - ' . $idx_agent_data['agentID'] ),
 					'post_content'   => '',
 					'post_status'    => 'inherit',
 				];

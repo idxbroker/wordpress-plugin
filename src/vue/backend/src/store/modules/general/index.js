@@ -5,6 +5,7 @@ const state = {
     isValid: true,
     reCAPTCHA: false,
     updateFrequency: 'five_minutes',
+    verifySSL: true,
     wrapperName: ''
 }
 

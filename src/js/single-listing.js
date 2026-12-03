@@ -1,7 +1,8 @@
 jQuery(document).ready(function () {
-  jQuery('#listing-tabs').tabs()
-	jQuery('#contact-tabs').tabs()
-	jQuery('#inquiry-form').validate()
+  // Tab panels are always on the page, so never let a tab load content from a URL.
+  var localTabsOnly = { beforeLoad: function () { return false } }
+  jQuery('#listing-tabs').tabs(localTabsOnly)
+  jQuery('#contact-tabs').tabs(localTabsOnly)
 	jQuery('.iframe-wrap').fitVids()
 })
 
