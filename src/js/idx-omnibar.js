@@ -641,6 +641,11 @@ var idxOmnibar = function(jsonData){
 			var addressSplit = input.value.split(' ');
 			//if first entry is number, search for street number otherwise search for street name
 			if(Number(addressSplit[0]) > 0){
+				//leave off a trailing ", city" or ", city, state" (as the street name search below does), otherwise it is sent as part of the street name and matches nothing
+				var streetSplit = input.value.split(',')[0].trim().split(' ');
+				if(streetSplit.length > 1){
+					addressSplit = streetSplit;
+				}
 				var addressName = addressSplit[1];
 				// don't assume street name is one word, combine address pieces
 				if(addressSplit.length > 1) {
